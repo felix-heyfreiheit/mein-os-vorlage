@@ -22,7 +22,7 @@ Dauer: etwa ein bis zwei Stunden für Server und Mac, die optionalen Teile danac
 Lade den Code als ZIP herunter oder klone das Repo und mach daraus ein neues, **privates** Repo in deinem Konto (deine Version enthält später deinen Namen und deine Einstellungen):
 
 ```bash
-git clone <LINK-ZU-DIESER-VORLAGE> mein-os-app
+git clone https://github.com/felix-heyfreiheit/mein-os-vorlage.git mein-os-app
 cd mein-os-app
 rm -rf .git && git init && git add -A && git commit -m "Start aus der OS-Vorlage"
 gh repo create mein-os-app --private --source . --push
