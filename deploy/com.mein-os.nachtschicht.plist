@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Nachtschicht von Mein OS: läuft dauerhaft und fragt alle 5 Minuten beim OS nach, ob die Schicht dran ist.
+     KeepAlive statt StartInterval: Der Start per Intervall blieb am 10./11.11.2026 nach einer Schicht aus.
+     macOS 26 startet hier nachgeladene Dienste nicht von selbst (pended nondemand spawn), deshalb nach dem Laden
+     einmal anstoßen: launchctl kickstart gui/$(id -u)/com.mein-os.nachtschicht
+     StartCalendarInterval alle 10 Minuten ist der zweite Weg, falls der Dauerläufer nach einem Neustart nicht läuft.
+     Installiert als ~/Library/LaunchAgents/com.mein-os.nachtschicht.plist
+     Laden:    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.mein-os.nachtschicht.plist
+     Entladen: launchctl bootout gui/$(id -u)/com.mein-os.nachtschicht -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.mein-os.nachtschicht</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/node</string>
+    <string>/Users/DEIN-MAC-NUTZER/.local/bin/mein-os-nachtschicht.mjs</string>
+    <string>--dauer</string>
+  </array>
+  <key>KeepAlive</key><true/>
+  <key>RunAtLoad</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>StartCalendarInterval</key>
+  <array><dict><key>Minute</key><integer>0</integer></dict><dict><key>Minute</key><integer>10</integer></dict><dict><key>Minute</key><integer>20</integer></dict><dict><key>Minute</key><integer>30</integer></dict><dict><key>Minute</key><integer>40</integer></dict><dict><key>Minute</key><integer>50</integer></dict></array>
+  <key>ProcessType</key><string>Standard</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/Users/DEIN-MAC-NUTZER/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StandardOutPath</key><string>/Users/DEIN-MAC-NUTZER/Library/Logs/mein-os-nachtschicht.log</string>
+  <key>StandardErrorPath</key><string>/Users/DEIN-MAC-NUTZER/Library/Logs/mein-os-nachtschicht.log</string>
+</dict>
+</plist>

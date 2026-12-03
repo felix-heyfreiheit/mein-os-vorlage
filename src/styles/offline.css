@@ -1,0 +1,19 @@
+/* Offline-Anzeige: unten links, nur sichtbar, wenn offline oder Änderungen warten */
+.os-offline {
+  position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 46;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none;
+}
+.os-offline-pill {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  font-size: 13px; line-height: 1.2;
+}
+.os-offline-dot { width: 8px; height: 8px; border-radius: 50%; background: #2f7d8a; flex: none; }
+.os-offline-pill.is-off .os-offline-dot { background: #c98a2b; }
+.os-offline-pill.is-fail { border-color: rgba(190, 60, 50, 0.4); }
+.os-offline-pill button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; padding: 0 2px; }
+
+/* Journal: offline notierte Gedanken unter dem Formular */
+.jr-thought-waiting { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.jr-thought-waiting li { display: flex; gap: 8px; align-items: baseline; }
+.os-offline-pill button.os-offline-retry { font-size: 13px; color: var(--ink); text-decoration: underline; }

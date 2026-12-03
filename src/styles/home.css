@@ -1,0 +1,192 @@
+/* Home als Bento im Stil „Route 1“ (20.11.2026): helle Kacheln (--card) und eine dunkle Kachel (--inv) im Wechsel,
+   Pillen, runde Pfeilknöpfe, große Zahlen. Akzent ist Petrol aus dem App-Symbol, kein Lime. Im Dark Mode drehen sich
+   die Kontraste über die Theme-Tokens von selbst um (--inv wird hell). */
+.hm-top { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; min-height: 64px; }
+.hm-top-face { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none; }
+.hm-top-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; min-width: 0; }
+.hm-top-text h1 { margin: 0; font-size: clamp(24px, 2.6vw, 30px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.hm-top-text span { font-size: 13px; color: var(--muted); }
+
+.hm-pill {
+  display: inline-flex; align-items: center; gap: var(--space-2); height: var(--ctl); padding: 0 var(--space-4); border-radius: 999px;
+  background: var(--card); color: var(--ink); font-size: 14px; font-weight: 500; white-space: nowrap; text-decoration: none; flex: none;
+}
+.hm-pill.is-muted { color: var(--muted); }
+.hm-pill.is-sea { background: #2b7a92; color: #fff; align-self: flex-start; }
+.hm-pill.is-white { background: #fff; color: #111; height: 36px; padding: 0 var(--space-4); font-weight: 600; }
+
+.hm-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-cards); }
+.hm-t {
+  position: relative; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; overflow: hidden;
+  padding: var(--space-6); border-radius: 32px; background: var(--card); color: var(--ink); box-sizing: border-box;
+}
+.hm-t.is-hero { background: var(--inv); color: var(--inv-ink); }
+.hm-span-12 { grid-column: 1 / -1; }
+.hm-cal { grid-column: span 5; min-height: 360px; }
+.hm-focus { grid-column: span 4; min-height: 360px; }
+.hm-habits { grid-column: span 3; min-height: 360px; }
+.hm-goal { grid-column: span 4; }
+.hm-shot { grid-column: span 3; }
+
+.hm-th { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.hm-grow { flex: 1; }
+.hm-meta { font-size: 13px; color: var(--muted); }
+.hm-t.is-hero .hm-meta { color: var(--inv-muted); }
+.hm-chip {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0; height: 30px; padding: 0 var(--space-3); border-radius: 999px;
+  background: var(--chip); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; flex: none;
+}
+.hm-chip > i { width: 8px; height: 8px; border-radius: 50%; background: #2b7a92; }
+.hm-chip.is-on-hero { background: color-mix(in srgb, var(--inv-ink) 12%, transparent); color: var(--inv-ink); }
+.hm-chip.is-small { height: 24px; font-weight: 500; }
+.hm-chip.is-glass { position: absolute; top: var(--space-4); left: var(--space-4); background: rgba(255, 255, 255, 0.22); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.hm-arrow {
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--chip); color: var(--ink);
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+.hm-arrow:hover { transform: rotate(45deg); background: #2b7a92; color: #fff; }
+.hm-arrow.is-dark { background: var(--inv); color: var(--inv-ink); }
+.hm-arrow.is-on-hero { background: color-mix(in srgb, var(--inv-ink) 12%, transparent); color: var(--inv-ink); }
+.hm-round { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; border: 0; cursor: pointer; padding: 0; }
+.hm-round.is-sea { background: #2b7a92; color: #fff; }
+.hm-round.is-outline { background: transparent; color: inherit; border: 1.5px solid currentColor; opacity: 0.7; }
+.hm-round.is-outline:hover { opacity: 1; }
+
+/* Kalender: Tages-Pillen und waagrechte Zeitleiste */
+.hm-days { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-1)); padding: 0 var(--space-1); }
+.hm-days::-webkit-scrollbar { display: none; }
+.hm-day {
+  flex: 1 0 48px; max-width: 64px; height: 76px; border-radius: 999px; background: var(--chip); color: var(--muted); text-decoration: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 12px;
+}
+.hm-day b { font-size: 18px; color: var(--ink); font-weight: 600; }
+.hm-day i { display: flex; gap: 2px; height: 5px; margin-top: 3px; }
+.hm-day em { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+.hm-day.is-today { background: linear-gradient(160deg, #2b7a92, var(--sea) 55%, var(--sea-deep)); color: rgba(255, 255, 255, 0.8); }
+.hm-day.is-today b { color: #fff; }
+.hm-day:hover:not(.is-today) { color: var(--ink); }
+.hm-cal-lead { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; min-width: 0; }
+.hm-cal-lead strong { font-size: 15px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.hm-line-scroll { overflow-x: auto; overflow-y: hidden; margin: 0 calc(-1 * var(--space-6)); padding: 0 var(--space-6) var(--space-1); scrollbar-width: thin; flex: 1; }
+.hm-line { position: relative; min-height: 76px; }
+.hm-line-h { position: absolute; top: 0; bottom: 22px; border-left: 1px dashed var(--line); }
+.hm-line-h span { position: absolute; bottom: -22px; left: -16px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.hm-line-h.is-day { border-left: 1.5px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+.hm-line-h.is-day span { color: var(--ink); font-weight: 600; left: -8px; }
+.hm-line-now { position: absolute; top: -4px; bottom: 18px; width: 2px; margin-left: -1px; background: #e5484d; border-radius: 2px; z-index: 3; }
+.hm-line-now::before { content: ""; position: absolute; top: -3px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; }
+.hm-ev {
+  position: absolute; height: 52px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  padding: 0 var(--space-3); border-radius: 16px; background: color-mix(in srgb, var(--ev, #2b7a92) 16%, var(--card)); color: var(--ink);
+  text-decoration: none; font-size: 12px; overflow: hidden; z-index: 1; min-width: 0;
+}
+.hm-ev-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-ev-time { color: var(--muted); white-space: nowrap; font-size: 11px; }
+.hm-ev.is-past { opacity: 0.45; }
+.hm-ev.is-open { background: transparent; border: 1.5px dashed var(--muted); }
+.hm-ev.is-lead {
+  background: var(--inv); color: var(--inv-ink); z-index: 2; height: 56px; margin-top: -2px; padding: 0 var(--space-4);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28), 0 4px 10px rgba(0, 0, 0, 0.16);
+}
+.hm-ev.is-lead .hm-ev-time { color: var(--inv-muted); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hm-ev.is-lead { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); } }
+:root[data-theme="dark"] .hm-ev.is-lead { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); }
+
+/* Fokus: dunkle Kachel mit großer Uhr */
+.hm-focus-task { display: flex; flex-direction: column; gap: var(--space-1); color: inherit; text-decoration: none; min-width: 0; }
+.hm-focus-task strong { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; overflow-wrap: anywhere; }
+.hm-focus-clock { display: flex; align-items: center; gap: var(--space-3); }
+.hm-focus-time { flex: 1; font-size: clamp(32px, 3.4vw, 44px); font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+.hm-segs { display: flex; gap: 6px; }
+.hm-segs span { flex: 1; height: 8px; border-radius: 9px; background: color-mix(in srgb, var(--inv-ink) 16%, transparent); }
+.hm-segs span.is-on { background: #2b7a92; }
+.hm-focus-next { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.hm-focus-after { text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-focus-after:hover { color: var(--inv-ink); }
+.hm-focus-resume {
+  display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); border-radius: 18px; text-decoration: none; color: inherit;
+  background: color-mix(in srgb, var(--inv-ink) 9%, transparent); font-size: 13px;
+}
+
+/* Habits: Serie groß, Punkteraster */
+.hm-habit-big { display: flex; align-items: flex-end; gap: var(--space-3); }
+.hm-habit-big b { font-size: 56px; font-weight: 700; letter-spacing: -0.04em; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.hm-habit-big span { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.hm-dots { display: grid; grid-template-columns: minmax(64px, 1fr) repeat(7, 16px); gap: 8px 4px; align-items: center; margin-top: auto; }
+.hm-dots-row { display: contents; }
+.hm-dots-name { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hm-dots-wd { font-size: 10px; color: var(--muted); text-align: center; }
+.hm-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--chip); border: 0; padding: 0; display: block; }
+.hm-dot.is-on { background: var(--c, #2b7a92); }
+.hm-dot.is-today { cursor: pointer; box-shadow: inset 0 0 0 2px var(--c, #2b7a92); background: transparent; }
+.hm-dot.is-today.is-on { background: var(--c, #2b7a92); box-shadow: none; }
+.hm-dot.is-today:hover { transform: scale(1.1); }
+
+/* Ziele: große Kacheln mit allen Key Results */
+.hm-goal-pct { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hm-goal-title { font-size: clamp(22px, 2vw, 28px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.hm-krs { list-style: none; margin: auto 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.hm-kr { display: flex; flex-direction: column; gap: 6px; }
+.hm-kr-row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: 14px; }
+.hm-kr-row span { min-width: 0; overflow-wrap: anywhere; }
+.hm-kr-row b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hm-bar { position: relative; display: block; height: 8px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.hm-bar > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--inv); }
+.hm-bar > i { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--muted); }
+.hm-kr.is-reached .hm-bar > span { background: #30a46c; }
+.hm-goal.is-sea { background: linear-gradient(150deg, #2b7a92 0%, var(--sea) 50%, var(--sea-deep) 100%); color: #f4f8fa; }
+.hm-goal.is-sea .hm-chip, .hm-goal.is-sea .hm-arrow { background: rgba(255, 255, 255, 0.14); color: #f4f8fa; }
+.hm-goal.is-sea .hm-meta { color: rgba(244, 248, 250, 0.7); }
+.hm-goal.is-sea .hm-bar { background: rgba(255, 255, 255, 0.18); }
+.hm-goal.is-sea .hm-bar > span { background: #fff; }
+.hm-goal.is-sea .hm-bar > i { background: rgba(255, 255, 255, 0.6); }
+
+/* Projekte als Fotokacheln; ohne Foto die Projektfarbe */
+.hm-shot {
+  min-height: 260px; padding: 0; justify-content: flex-end; color: #fff; text-decoration: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c, #2b7a92) 85%, #fff), color-mix(in srgb, var(--c, #2b7a92) 60%, #000));
+  background-size: cover; background-position: center; transition: transform 0.18s ease;
+}
+.hm-shot.has-image::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, 0.04) 40%, rgba(0, 0, 0, 0.66)); }
+.hm-shot:hover { transform: translateY(-2px); }
+.hm-shot-letter { position: absolute; right: -6px; top: -36px; font-size: 220px; font-weight: 700; line-height: 1; opacity: 0.16; pointer-events: none; }
+.hm-shot-foot { position: relative; display: flex; align-items: flex-end; gap: var(--space-2); padding: var(--space-5); }
+.hm-shot-foot strong { flex: 1; min-width: 0; font-size: 20px; font-weight: 600; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+
+/* Titelbild im Projekt (Migration 030) */
+.pr-cover { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+.pr-cover-frame {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; border: 0; padding: 0; cursor: pointer; overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c, #2b7a92) 85%, #fff), color-mix(in srgb, var(--c, #2b7a92) 60%, #000));
+  background-size: cover; background-position: center; color: #fff; font: inherit;
+}
+.pr-cover-hint {
+  position: absolute; left: var(--space-3); bottom: var(--space-3); padding: 6px var(--space-3); border-radius: 999px; font-size: 13px; font-weight: 500;
+  background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.pr-cover-frame:disabled { cursor: progress; }
+
+@media (max-width: 1280px) {
+  .hm-cal { grid-column: span 7; }
+  .hm-focus { grid-column: span 5; }
+  .hm-habits { grid-column: span 6; min-height: 0; }
+  .hm-goal { grid-column: span 6; }
+  .hm-shot { grid-column: span 4; }
+}
+@media (max-width: 900px) {
+  .hm-cal, .hm-focus, .hm-habits, .hm-goal { grid-column: 1 / -1; min-height: 0; }
+  .hm-shot { grid-column: span 6; min-height: 200px; }
+}
+@media (max-width: 600px) {
+  .hm-bento { gap: var(--space-3); }
+  .hm-t { padding: var(--space-5); border-radius: 28px; }
+  .hm-line-scroll { margin: 0 calc(-1 * var(--space-5)); padding: 0 var(--space-5) var(--space-1); }
+  .hm-top .hm-pill { height: 36px; font-size: 13px; }
+  /* Projektkacheln zu zweit nebeneinander: Titel über der Prozent-Pille statt daneben (sonst bricht er Buchstabe für Buchstabe, 27.11.2026) */
+  .hm-shot { padding: 0; min-height: 170px; }
+  .hm-shot-foot { flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-4); }
+  .hm-shot-foot strong { flex: none; width: 100%; font-size: 16px; line-height: 1.2; }
+  .hm-shot-foot .hm-pill { height: 28px; padding: 0 var(--space-3); font-size: 13px; }
+  .hm-shot-letter { font-size: 150px; }
+  .hm-chip.is-glass { top: var(--space-3); left: var(--space-3); }
+}

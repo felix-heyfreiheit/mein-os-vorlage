@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+deploy
+*.md
+._*
+hooks
+
+# Mac-App gehört nicht in den Server-Container
+mac-app

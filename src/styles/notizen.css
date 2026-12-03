@@ -1,0 +1,229 @@
+/* Notizen: Ordner links, Liste in der Mitte, Editor rechts. Nur Tokens aus globals.css. */
+.os-notes-layout { display: grid; grid-template-columns: 220px minmax(240px, 320px) minmax(0, 1fr); gap: var(--gap-cards); align-items: start; }
+.os-nf { padding: var(--space-3); gap: var(--space-2); position: sticky; top: var(--space-3); }
+.os-nf-group { display: flex; flex-direction: column; gap: 2px; }
+.os-nf-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); letter-spacing: 0.04em; padding: var(--space-3) var(--space-3) var(--space-1); }
+.os-nf-link {
+  display: flex; align-items: center; gap: var(--space-3); min-height: 40px; padding: 0 var(--space-3); border-radius: 999px; font-size: 13px;
+  text-decoration: none; color: var(--ink);
+}
+.os-nf-link .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-nf-link:hover { background: color-mix(in srgb, var(--sea) 9%, var(--chip)); }
+.os-nf-link[aria-current="page"] { background: linear-gradient(135deg, var(--sea), var(--sea-deep)); color: #f4f8fa; font-weight: 500; }
+.os-nf-count { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.os-nf-link[aria-current="page"] .os-nf-count, .os-nf-tag.is-on .os-nf-count { color: inherit; opacity: 0.75; }
+.os-nf-tools { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) var(--space-1); border-top: 1px solid var(--line); margin-top: var(--space-2); }
+.os-nf-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-1); }
+.os-nf-tag { height: var(--ctl-sm); padding: 0 var(--space-3); font-size: 12px; }
+
+.os-nl { padding: var(--space-3); gap: var(--space-2); }
+.os-nl-head { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-1) var(--space-2); }
+.os-nl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.os-nl-item { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); border-radius: 14px; text-decoration: none; color: var(--ink); }
+.os-nl-item:hover { background: var(--chip); }
+.os-nl-item[aria-current="page"] { background: color-mix(in srgb, var(--sea) 12%, var(--chip)); }
+.os-nl-title { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.os-nl-preview { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.os-nl-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; font-size: 11px; color: var(--muted); }
+.os-nl-tag { color: var(--sea); font-weight: 500; }
+:root[data-theme="dark"] .os-nl-tag { color: #7fbccd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .os-nl-tag { color: #7fbccd; } }
+.os-nl-tag.is-chip {
+  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 4px 0 10px; border-radius: 999px; font-size: 12px;
+  background: color-mix(in srgb, var(--sea) 12%, transparent);
+}
+.os-nl-tag.is-chip button { border: 0; background: transparent; color: inherit; width: 22px; height: 22px; border-radius: 50%; font-size: 14px; line-height: 1; }
+.os-nl-tag.is-chip button:hover { background: color-mix(in srgb, var(--sea) 20%, transparent); }
+
+.os-ne { padding: var(--pad-card) var(--space-7); min-height: 60vh; }
+.os-ne-inner { display: flex; flex-direction: column; gap: var(--space-4); }
+.os-ne-bar { display: flex; align-items: center; gap: var(--space-1); min-height: 44px; }
+.os-ne-bar .grow { flex: 1; }
+.os-ne-bar .os-saved { font-size: 12px; color: var(--muted); white-space: nowrap; margin-right: var(--space-2); }
+.os-ne-back { display: none; align-items: center; gap: 2px; height: 44px; padding: 0 var(--space-2) 0 0; color: var(--sea); font-size: 17px; text-decoration: none; }
+:root[data-theme="dark"] .os-ne-back, :root[data-theme="dark"] .os-ne-icon { color: #7fbccd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .os-ne-back, :root:not([data-theme="light"]) .os-ne-icon { color: #7fbccd; } }
+.os-ne-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent;
+  color: var(--sea); font-size: 17px; font-weight: 500;
+}
+.os-ne-icon:active, .os-ne-icon[aria-pressed="true"], .os-ne-icon[aria-expanded="true"] { background: var(--chip); }
+.os-ne-more { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--pad-inset); border-radius: 18px; background: var(--chip); }
+.os-ne-more .os-props { margin: 0; }
+.os-ne-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.os-ne-title { font-size: 30px; letter-spacing: -0.025em; font-weight: 700; }
+.os-ne-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 36px; }
+.os-ne-tag-input { flex: 1 1 140px; width: auto; }
+
+/* Block-Editor */
+.os-blocks { display: flex; flex-direction: column; }
+.os-block-tools {
+  display: flex; flex-wrap: wrap; gap: var(--space-1); padding-bottom: var(--space-2); margin-bottom: var(--space-2); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; background: var(--card); z-index: 1;
+}
+.os-block-tool {
+  height: var(--ctl-sm); padding: 0 var(--space-3); border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--muted);
+  font-size: 12px; white-space: nowrap;
+}
+.os-block-tool:hover:not(:disabled) { background: var(--chip); color: var(--ink); }
+.os-block-tool[aria-pressed="true"] { background: var(--inv); color: var(--inv-ink); }
+.os-block-tool:disabled { opacity: 0.45; cursor: default; }
+.os-block { display: flex; align-items: flex-start; gap: 8px; }
+.os-block-input {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.6;
+  resize: none; padding: 3px 0; outline: none; overflow: hidden;
+}
+.os-block-input { min-height: 1.6em; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.os-block-input:empty::before { content: attr(data-placeholder); color: var(--muted); opacity: 0.6; pointer-events: none; }
+.os-block-input strong, .os-block-input b { font-weight: 650; }
+/* Mehrere Zeilen markiert */
+.os-blocks:focus { outline: none; }
+.os-blocks.is-selecting { user-select: none; -webkit-user-select: none; }
+.os-block.is-sel { background: color-mix(in srgb, var(--sea) 22%, transparent); border-radius: 6px; }
+.os-blocks.is-selecting .os-block-input { caret-color: transparent; }
+.os-block-tool.is-b { font-weight: 700; }
+.os-block-tool.is-i { font-style: italic; font-family: Georgia, serif; }
+/* Notizen in Aufgaben: gleicher Editor, aussehen wie das bisherige Feld */
+.os-notes-rich { min-height: 160px; cursor: text; }
+.os-notes-rich .os-block-input { font-size: 14px; line-height: 1.55; }
+.os-block.is-h1 .os-block-input { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; padding-top: 14px; }
+.os-block.is-h2 .os-block-input { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; padding-top: 10px; }
+.os-block.is-h3 .os-block-input { font-size: 16px; font-weight: 600; padding-top: 6px; }
+.os-block.is-quote { border-left: 3px solid var(--line); padding-left: 12px; }
+.os-block.is-quote .os-block-input { color: var(--muted); }
+.os-block-mark { flex: none; min-width: 18px; text-align: right; line-height: 1.6; padding-top: 3px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.os-block-check { flex: none; width: 18px; height: 18px; margin-top: 7px; accent-color: var(--sea); }
+.os-block.is-done .os-block-input { text-decoration: line-through; color: var(--muted); }
+
+/* Auswertung, Vorschläge, Transkript */
+.os-ne-claude { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--pad-inset); border-radius: 18px; background: color-mix(in srgb, var(--sea) 7%, var(--chip)); }
+.os-md { font-size: 14px; line-height: 1.55; }
+.os-md p { margin: 0 0 6px; }
+.os-md h4 { margin: 10px 0 4px; font-size: 14px; }
+.os-md-li { padding-left: 4px; margin-bottom: 2px; }
+.os-ne-sugg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.os-ne-sugg li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3); border-radius: 14px; background: var(--card); }
+.os-ne-sugg .grow { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.os-ne-transcript summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; }
+.os-ne-transcript pre {
+  white-space: pre-wrap; font: inherit; font-size: 13px; line-height: 1.55; max-height: 60vh; overflow-y: auto;
+  padding: var(--space-3) var(--space-4); border-radius: 14px; background: var(--chip); margin: var(--space-2) 0 0;
+}
+
+/* Vollbild zum Schreiben (17.11.2026): wie ein Google Doc, nur Sidebar und Notiz.
+   Seitenkopf, Zurück-Leiste, Ordner und Liste weg, Text mittig in Lesebreite. Am Handy ist die Notiz ohnehin ganzseitig. */
+@media (min-width: 761px) {
+  body:has(.os-notes-layout.is-full) .os-backnav,
+  body:has(.os-notes-layout.is-full) .os-notes-head { display: none; }
+  .os-page:has(> .os-notes-layout.is-full) { flex: 1 0 auto; }
+  .os-notes-layout.is-full { grid-template-columns: minmax(0, 1fr); flex: 1 0 auto; align-items: stretch; }
+  .os-notes-layout.is-full .os-nf, .os-notes-layout.is-full .os-nl { display: none; }
+  .os-notes-layout.is-full .os-ne { min-height: calc(100dvh - 2 * var(--space-6)); padding: var(--space-4) var(--space-7) var(--space-7); }
+  .os-notes-layout.is-full .os-ne-bar { position: sticky; top: 0; z-index: 2; background: var(--card); }
+  .os-notes-layout.is-full .os-ne-inner > :not(.os-ne-bar) { width: 100%; max-width: 760px; margin-inline: auto; }
+  .os-notes-layout.is-full .os-ne-title { font-size: 36px; margin-top: var(--space-6); }
+  .os-notes-layout.is-full .os-block-input { font-size: 16px; line-height: 1.7; }
+  .os-notes-layout.is-full .os-block-tools { top: 44px; }
+}
+@media (max-width: 760px) { .os-ne-full { display: none; } }
+
+/* Mittelbreite: Ordner oben als Leiste */
+@media (max-width: 1180px) {
+  .os-notes-layout { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); }
+  .os-nf { grid-column: 1 / -1; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .os-nf-group { flex-direction: row; flex-wrap: wrap; }
+  .os-nf-head { padding: 0 6px; }
+  .os-nf-tools { flex-direction: row; flex-wrap: wrap; border-top: 0; margin: 0; padding: 0; }
+  .os-nf-tools .os-prop-input { width: 180px; }
+}
+
+/* Handy: Liste oder Notiz, nie beides */
+@media (max-width: 760px) {
+  .os-notes-layout { grid-template-columns: minmax(0, 1fr); }
+  .os-nf { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .os-nf::-webkit-scrollbar { display: none; }
+  .os-nf-group, .os-nf-tags { flex-wrap: nowrap; }
+  .os-nf-link, .os-nf-tag { flex: none; }
+  .os-notes-layout.has-note .os-nf, .os-notes-layout.has-note .os-nl { display: none; }
+  .os-notes-layout:not(.has-note) .os-ne { display: none; }
+  .os-ne-back { display: inline-flex; }
+  .os-ne-title { font-size: 26px; }
+
+  /* Offene Notiz wie Apple Notizen: ganzer Bildschirm, keine Karte, kein Seitenkopf, keine schwebende Leiste, kein Braindump-Knopf */
+  .os-ne { padding: 0 var(--space-4); min-height: 0; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+  .os-ne-inner { gap: var(--space-3); }
+  .os-ne-bar { position: sticky; top: var(--safe-top, 0px); z-index: 2; background: var(--bg); margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); }
+  .os-ne .os-block-tools { top: calc(44px + var(--safe-top, 0px)); background: var(--bg); }
+  .os-ne .os-block-input { font-size: 17px; }
+  body:has(.os-notes-layout.has-note) .os-tabbar,
+  body:has(.os-notes-layout.has-note) .os-fab,
+  body:has(.os-notes-layout.has-note) .os-backnav,
+  body:has(.os-notes-layout.has-note) .os-notes-head { display: none; }
+  body:has(.os-notes-layout.has-note) .os-main { padding-bottom: calc(var(--space-7) + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Format-Leiste über der Tastatur (Handy, wie Apple Notizen). --kb setzt KeyboardBar aus visualViewport. */
+.os-kbar { display: none; }
+@media (max-width: 760px) {
+  .os-kbar {
+    display: flex; flex-direction: column; position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 60;
+    background: color-mix(in srgb, var(--card) 86%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+    border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px);
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .os-kbar[data-kb] { padding-bottom: 0; }
+  .os-kbar-row { display: flex; align-items: center; height: 48px; padding: 0 var(--space-2); gap: var(--space-1); }
+  .os-kbar-scroll { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .os-kbar-scroll::-webkit-scrollbar, .os-kbar-panel::-webkit-scrollbar { display: none; }
+  .os-kbar-btn {
+    flex: none; width: 38px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 11px; background: transparent; color: var(--ink);
+    font-size: 18px; touch-action: manipulation;
+  }
+  .os-kbar-btn.is-b { font-weight: 700; }
+  .os-kbar-btn.is-i { font-family: Georgia, serif; font-size: 19px; }
+  .os-kbar-aa { font-size: 17px; font-weight: 500; }
+  .os-kbar-btn:active:not(:disabled) { background: var(--chip); }
+  .os-kbar-btn[aria-pressed="true"], .os-kbar-style[aria-pressed="true"] { background: var(--inv); color: var(--inv-ink); }
+  .os-kbar-btn:disabled { opacity: 0.3; }
+  .os-kbar-done { color: var(--sea); }
+  .os-kbar-panel { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+  .os-kbar-style { flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--chip); color: var(--ink); font-size: 15px; white-space: nowrap; touch-action: manipulation; }
+  .os-kbar-style.is-h1 { font-size: 19px; font-weight: 700; }
+  .os-kbar-style.is-h2 { font-size: 17px; font-weight: 600; }
+  .os-kbar-style.is-h3 { font-weight: 600; }
+  .os-kbar-style.is-quote { color: var(--muted); }
+  /* Oben bleibt es ruhig: Format steckt in der Leiste über der Tastatur */
+  .os-ne .os-block-tools, .os-ne-aa { display: none; }
+  /* Platz, damit die letzten Zeilen über die Leiste scrollen können */
+  .os-ne .os-blocks { padding-bottom: 72px; }
+}
+:root[data-theme="dark"] .os-kbar-done { color: #7fbccd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .os-kbar-done { color: #7fbccd; } }
+/* Listenpunkte seitlich wischen (einrücken, ausrücken): senkrecht scrollt die Seite weiter */
+.os-block.is-ul, .os-block.is-ol, .os-block.is-todo { touch-action: pan-y; }
+
+/* Knopf „Neue Notiz“ bricht nie um, die Suche nimmt den Rest */
+.os-notes-new { white-space: nowrap; flex: none; }
+@media (max-width: 760px) {
+  .os-notes-new { height: var(--ctl); padding: 0 var(--space-4); }
+  .os-header-tools .os-search { flex: 1 1 140px; min-width: 0; }
+}
+
+/* Wischen zum Löschen in der Liste */
+.os-swipe { position: relative; overflow: hidden; border-radius: 14px; }
+.os-swipe-body { position: relative; z-index: 1; background: var(--card); touch-action: pan-y; overscroll-behavior-x: contain; }
+.os-swipe-del {
+  position: absolute; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 0; border-radius: 14px; background: #e5484d; color: #fff; font-size: 12px; font-weight: 500;
+}
+
+/* Gesperrte Notizen (wie Apple Notizen) */
+.os-nl-lock { display: inline-flex; vertical-align: -1px; margin-right: 4px; color: var(--muted); }
+.os-ne-icon.is-locked { color: var(--sea); }
+.os-lock-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); text-align: center; padding: var(--space-6) var(--space-4); min-height: 320px; }
+.os-lock-badge { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--sea); }
+.os-lock-form { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); width: min(320px, 100%); margin-top: var(--space-2); }
+.os-lock-row { display: flex; gap: var(--gap-tight); }
+.os-lock-row .os-input { flex: 1; min-width: 0; font-size: 16px; }
+.os-lock-row .os-next-btn { flex: none; white-space: nowrap; }
+.os-dialog .os-input { font-size: 16px; }

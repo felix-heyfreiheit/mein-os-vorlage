@@ -1,0 +1,127 @@
+/* Ziele (Karte 26). Ruhig: Farbe nur im Balken und am Bereichspunkt, sonst Stone. */
+
+.os-goal-draft-note { margin: 0 var(--space-2); font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+.os-goal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--gap-cards); align-items: stretch; }
+
+.os-goal { gap: var(--space-3); }
+.os-goal-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 24px; }
+.os-goal-area { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 12px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-goal-title {
+  border: 0; background: transparent; padding: 0; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600;
+  text-align: left; line-height: 1.35; overflow-wrap: anywhere; cursor: pointer; min-height: 24px;
+}
+.os-goal-title:hover { text-decoration: none; opacity: 0.75; }
+.os-goal-top .os-tag { font-size: 11px; color: var(--muted); flex: none; }
+.os-goal-num { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); }
+.os-goal-num strong { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.os-goal-meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+.os-goal-bar { position: relative; height: 8px; border-radius: 999px; background: var(--track); }
+.os-goal-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--c, #2b7a92); transition: width 0.3s ease; }
+.os-goal-bar > i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); opacity: 0.3; }
+
+.os-goal-weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-1); height: 28px; }
+.os-goal-week { position: relative; border-radius: 6px; background: var(--track); overflow: hidden; display: flex; align-items: flex-end; }
+.os-goal-week > span { display: block; width: 100%; background: color-mix(in srgb, var(--c, #2b7a92) 55%, transparent); }
+.os-goal-week.is-full > span { background: var(--c, #2b7a92); }
+.os-goal-week.is-now { box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+.os-goal-spark { width: 100%; height: 32px; display: block; overflow: visible; }
+.os-goal-spark polyline { fill: none; stroke: var(--c, #2b7a92); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.os-goal-spark .is-target { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+
+.os-goal-track { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-tight); margin-top: auto; }
+.os-goal-entry { display: flex; gap: var(--gap-tight); width: 100%; }
+.os-goal-entry .os-text-input { flex: 1; }
+.os-goal-steps { gap: 0; width: 100%; }
+.os-goal-steps label, .os-check-row label { font-size: 13px; line-height: 1.4; }
+.os-check-row label.is-done { text-decoration: line-through; color: var(--muted); }
+
+.os-goal-detail-title { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
+.os-goal-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-tight); }
+.os-goal-notes { min-height: 88px; }
+
+@media (max-width: 860px) {
+  .os-goal-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+}
+/* OKR (20.11.2026): Bereich → Objective → Key Results */
+.ok-group { display: flex; flex-direction: column; gap: var(--space-3); }
+.ok-group-title { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: 0 var(--space-2); font-size: 13px; font-weight: 500; color: var(--muted); }
+.ok-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: var(--gap-cards); align-items: start; }
+.ok-card { gap: var(--space-3); }
+.ok-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.ok-head-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ok-title {
+  border: 0; background: transparent; padding: 0; color: var(--ink); font: inherit; font-size: 18px; font-weight: 600; letter-spacing: -0.01em;
+  text-align: left; line-height: 1.3; overflow-wrap: anywhere; cursor: pointer;
+}
+.ok-title:hover { opacity: 0.75; }
+.ok-pct { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.ok-pct strong { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ok-conf { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.ok-krs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ok-kr { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.ok-kr:last-child { padding-bottom: 0; }
+.ok-kr-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.ok-kr-title { border: 0; background: transparent; padding: 0; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; text-align: left; line-height: 1.35; overflow-wrap: anywhere; cursor: pointer; min-height: 24px; }
+.ok-kr-title:hover { opacity: 0.75; }
+.ok-kr-pct { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+.ok-kr.is-reached .ok-kr-title { color: var(--muted); }
+.ok-kr-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-tight); }
+.ok-kr-head { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.os-goal-bar.is-thin { height: 5px; }
+.os-goal-bar.is-thin > i { top: -2px; bottom: -2px; }
+.os-goal-track.is-compact { margin-top: 0; }
+.os-goal-track.is-compact .os-goal-entry { width: auto; }
+.os-goal-track.is-compact .os-text-input { width: 140px; }
+
+/* Check-in in der Wochenreflexion */
+.ok-ci { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.ok-ci:first-of-type { border-top: 0; padding-top: 0; }
+.ok-ci-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.ok-ci-title { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.ok-ci-krs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ok-ci-kr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-tight); font-size: 13px; }
+.ok-ci-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-tight); }
+.ok-ci-row .os-text-input { flex: 1 1 220px; }
+
+@media (max-width: 860px) {
+  .ok-list { grid-template-columns: 1fr; }
+  .os-goal-track.is-compact .os-text-input { width: 110px; }
+}
+
+/* Übersicht als Kacheln, Key Results auf der Seite des Objectives (20.11.2026) */
+.ok-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--gap-cards); }
+.ok-tile { gap: var(--space-3); color: inherit; text-decoration: none; min-height: 200px; transition: border-color 0.15s ease, transform 0.15s ease; }
+.ok-tile:hover { border-color: var(--line-strong, var(--line)); transform: translateY(-1px); }
+.ok-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ok-tile-title { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
+.ok-tile-foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-2); }
+.ok-tile-pct { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.ok-tile-pct strong { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ok-why { display: flex; flex-direction: column; gap: 4px; }
+.ok-why p { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+.ok-krsec { display: flex; flex-direction: column; gap: var(--space-3); }
+.ok-krsec-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-1) 0; }
+.ok-krsec-title { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.ok-krgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--gap-cards); align-items: start; }
+.ok-krgrid .ok-kr { padding: var(--space-4, 20px); border-top: 0; gap: var(--space-3); }
+.ok-krgrid .ok-kr:last-child { padding-bottom: var(--space-4, 20px); }
+.ok-kr-top { align-items: center; }
+.ok-kr-label { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ok-krgrid .ok-kr-title { font-size: 17px; font-weight: 600; }
+.ok-kr-num { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; row-gap: 2px; }
+.ok-kr-num strong { white-space: nowrap; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.ok-kr-num .ok-kr-pct { margin-left: auto; font-size: 13px; }
+.ok-kr.is-reached { opacity: 0.7; }
+@media (max-width: 860px) {
+  .ok-tiles, .ok-krgrid { grid-template-columns: 1fr; }
+  .ok-tile { min-height: 0; }
+  .ok-tile-title { font-size: 21px; }
+}
+
+/* Alle Kacheln gleich hoch, auch über Zeilen hinweg; Balken und Knöpfe unten auf einer Linie (21.11.2026) */
+.ok-tiles, .ok-krgrid { grid-auto-rows: 1fr; align-items: stretch; }
+.ok-krgrid .ok-kr { height: 100%; }
+.ok-kr-bottom { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-3); }

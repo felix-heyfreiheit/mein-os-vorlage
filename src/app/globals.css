@@ -1,0 +1,451 @@
+/* Mein OS · Route A (Stone). Farben als Tokens, hell als Standard,
+   dunkel automatisch nach System oder per Schalter (data-theme). */
+:root {
+  --bg: #e8e8e6;
+  --panel: rgba(255, 255, 255, 0.5);
+  --card: #ffffff;
+  --ink: #111111;
+  --muted: #5f5f5f;
+  --line: rgba(0, 0, 0, 0.08);
+  --inv: #111111;
+  --inv-ink: #ffffff;
+  --inv-muted: #a3a3a3;
+  --chip: #f1f1ef;
+  --track: #e4e4e1;
+  --sea: #1b5468;
+  --sea-deep: #0c2c3a;
+  --side-veil: 86%;
+  --radius-panel: 32px;
+  --radius-card: 24px;
+  /* Abstandsraster (Karte 25): nur diese Werte für Abstände benutzen */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  /* Gleiche Bausteine, gleiche Werte */
+  --pad-card: var(--space-6);      /* Innenabstand von Karten, Dialogen, Detail */
+  --pad-inset: var(--space-4);     /* Innenabstand von Kästen in Karten */
+  --gap-section: var(--space-5);   /* zwischen Abschnitten einer Seite */
+  --gap-cards: var(--space-4);     /* zwischen Karten und Kacheln */
+  --gap-head: var(--space-3);      /* zwischen Überschrift und Inhalt */
+  --gap-group: var(--space-4);     /* zwischen Knopfgruppen */
+  --gap-tight: var(--space-2);     /* innerhalb einer Knopfgruppe */
+  --ctl: 44px;                     /* Knöpfe und Felder normal */
+  --ctl-sm: 32px;                  /* Knöpfe klein */
+  --font: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c0c0d;
+    --panel: rgba(255, 255, 255, 0.03);
+    --card: #161617;
+    --ink: #f2f2f0;
+    --muted: #9c9c9c;
+    --line: rgba(255, 255, 255, 0.08);
+    --inv: #f2f2f0;
+    --inv-ink: #111111;
+    --inv-muted: #5c5c5c;
+    --chip: #1f1f21;
+    --track: #2a2a2c;
+    --side-veil: 66%;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --side-veil: 66%;
+  --bg: #0c0c0d;
+  --panel: rgba(255, 255, 255, 0.03);
+  --card: #161617;
+  --ink: #f2f2f0;
+  --muted: #9c9c9c;
+  --line: rgba(255, 255, 255, 0.08);
+  --inv: #f2f2f0;
+  --inv-ink: #111111;
+  --inv-muted: #5c5c5c;
+  --chip: #1f1f21;
+  --track: #2a2a2c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+/* Am Handy nichts seitlich verschieben lassen */
+body { overflow-x: clip; }
+/* Offener Dialog (Aufgaben-Detail): Seite dahinter steht still */
+html.os-lock, html.os-lock body { overflow: hidden; overscroll-behavior: none; }
+/* iOS zoomt in Felder unter 16 px hinein und bleibt dann verschoben. Am Touchscreen deshalb mindestens 16 px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+  .os-title-input { font-size: 22px !important; }
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+/* Knöpfe nie unterstreichen, auch wenn sie Links sind */
+a.os-btn, a.os-next-btn, a.os-chip, a.os-tag, a.os-mini-btn, a.os-timer { text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Grundgerüst: Panel mit Sidebar und Inhalt */
+/* Im Browser: volle Fläche ohne äußeren Rahmen. Der abgerundete Rahmen gilt nur in der installierten Mac-App (siehe unten). */
+.os-root {
+  min-height: 100vh;
+  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+}
+.os-panel {
+  min-height: 100vh;
+  padding: var(--space-3);
+  display: flex;
+  gap: var(--space-3);
+}
+.os-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--gap-section); }
+
+/* Sidebar */
+.os-sidebar {
+  width: 248px;
+  flex: none;
+  /* Ozean-Stil vom App-Symbol: Lichteinfall oben, blass und nach unten ausgeblendet */
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--card) var(--side-veil), transparent) 0%, var(--card) 58%),
+    url(/stil/sidebar-tiefe.jpg) center top / 248px auto no-repeat,
+    var(--card);
+  border-radius: var(--radius-card);
+  padding: var(--space-5) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: calc(100vh - 24px);
+  overflow-y: auto;
+  position: sticky;
+  top: 12px;
+  align-self: flex-start;
+}
+/* Sidebar bleibt auch im Light Mode dunkel im blauen Verlauf (17.11.2026):
+   dieselben Werte wie im Dark Mode, nur innerhalb der Sidebar. */
+.os-sidebar {
+  --side-veil: 66%;
+  --panel: rgba(255, 255, 255, 0.03);
+  --card: #161617;
+  --ink: #f2f2f0;
+  --muted: #9c9c9c;
+  --line: rgba(255, 255, 255, 0.08);
+  --inv: #f2f2f0;
+  --inv-ink: #111111;
+  --inv-muted: #5c5c5c;
+  --chip: #1f1f21;
+  --track: #2a2a2c;
+  color: var(--ink);
+  color-scheme: dark;
+  /* Kein sichtbarer Scrollbalken (17.11.2026), scrollen geht weiter */
+  scrollbar-width: none;
+}
+.os-sidebar::-webkit-scrollbar { display: none; }
+.os-brand-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.os-brand { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-3) var(--space-6); text-decoration: none; min-width: 0; }
+.os-collapse-btn {
+  width: var(--ctl); height: var(--ctl); border-radius: 12px; border: 0; background: transparent; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.os-collapse-btn:hover { background: var(--chip); color: var(--ink); }
+.os-brand-mark { width: 32px; height: 32px; border-radius: 8px; display: block; flex: none; object-fit: cover; }
+.os-brand-name { font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+.os-nav { display: flex; flex-direction: column; gap: var(--space-1); }
+.os-nav-link {
+  display: flex; align-items: center; gap: var(--space-3); height: var(--ctl); padding: 0 var(--space-4); border-radius: 999px;
+  font-size: 14px; text-decoration: none; color: var(--ink);
+}
+.os-nav-link:hover { background: color-mix(in srgb, var(--sea) 9%, var(--chip)); }
+.os-nav-link[aria-current="page"] { background: linear-gradient(135deg, var(--sea), var(--sea-deep)); color: #f4f8fa; font-weight: 500; }
+.os-nav-link.is-later { color: var(--muted); cursor: default; }
+.os-nav-link.is-later:hover { background: transparent; }
+.os-nav-badge { margin-left: auto; font-size: 11px; color: var(--muted); }
+.os-nav-sep { height: 1px; background: var(--line); margin: var(--space-3) var(--space-4); }
+.os-nav-label { font-size: 11px; color: var(--muted); padding: var(--space-2) var(--space-4) var(--space-1); letter-spacing: 0.04em; }
+.os-sidebar-foot { margin-top: auto; padding-top: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
+.os-status {
+  background: color-mix(in srgb, var(--sea) 10%, var(--chip)); border-radius: 20px; padding: var(--pad-inset); display: flex; flex-direction: column; gap: var(--space-2);
+}
+.os-status-row { display: flex; align-items: center; gap: var(--space-2); font-size: 12px; color: var(--muted); }
+.os-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--track); flex: none; }
+.os-status-text { font-size: 14px; font-weight: 500; line-height: 1.4; }
+/* Claude-Nutzung (5 Stunden, Woche) unter dem Session-Stand */
+.os-usage { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--line); margin-top: var(--space-1); }
+.os-usage-row { display: flex; flex-direction: column; gap: var(--space-1); }
+.os-usage-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.os-usage-pct { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.os-usage-bar > span { background: var(--sea); }
+.os-usage-bar[data-level="voll"] > span { background: #d97757; }
+.os-usage-hint { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Eingeklappte Sidebar (nur am Mac): schmale Leiste mit Symbolen */
+.os-sidebar { transition: width 0.18s ease, padding 0.18s ease; }
+@media (min-width: 861px) {
+  .os-sidebar.is-collapsed { width: 76px; padding: 16px 10px; align-items: center; }
+  .os-sidebar.is-collapsed .os-brand,
+  .os-sidebar.is-collapsed .os-nav-text,
+  .os-sidebar.is-collapsed .os-nav-label,
+  .os-sidebar.is-collapsed .os-nav-badge,
+  .os-sidebar.is-collapsed .os-status-text,
+  .os-sidebar.is-collapsed .os-usage { display: none; }
+  .os-sidebar.is-collapsed .os-brand-row { justify-content: center; padding-bottom: 16px; }
+  .os-sidebar.is-collapsed .os-nav { align-items: center; }
+  .os-sidebar.is-collapsed .os-nav-link { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 50%; }
+  .os-sidebar.is-collapsed .os-nav-sep { width: 32px; margin: 10px auto; }
+  .os-sidebar.is-collapsed .os-sidebar-foot { align-items: center; }
+  .os-sidebar.is-collapsed .os-status { width: 48px; height: 48px; padding: 0; border-radius: 50%; align-items: center; justify-content: center; }
+  .os-sidebar.is-collapsed .os-status-row { gap: 0; }
+}
+
+/* Kopfzeile */
+.os-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-2) var(--space-1); }
+.os-kicker { font-size: 13px; color: var(--muted); margin-bottom: var(--space-2); font-variant-numeric: tabular-nums; }
+.os-title { margin: 0; font-size: clamp(36px, 5vw, 52px); line-height: 1; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
+.os-header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.os-icon-btn {
+  width: var(--ctl); height: var(--ctl); border-radius: 50%; border: 0; background: var(--card); color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+}
+.os-icon-btn.is-inv { background: var(--inv); color: var(--inv-ink); }
+
+/* Karten */
+.os-row { display: flex; flex-wrap: wrap; gap: var(--gap-cards); }
+.os-card { background: var(--card); border-radius: var(--radius-card); padding: var(--pad-card); min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.os-card.is-inv { background: var(--inv); color: var(--inv-ink); }
+.os-card-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.os-card-title { margin: 0; font-size: 16px; font-weight: 600; }
+.os-card-meta { font-size: 12px; color: var(--muted); }
+.os-card.is-inv .os-card-meta { color: var(--inv-muted); }
+.os-pill { font-size: 11px; padding: var(--space-1) var(--space-3); border-radius: 999px; border: 1px solid var(--line); }
+.os-card.is-inv .os-pill { border-color: var(--inv-muted); }
+.os-empty {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-2); padding: var(--space-5);
+  border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); font-size: 13px; min-height: 120px;
+}
+.os-card.is-inv .os-empty { border-color: var(--inv-muted); color: var(--inv-muted); }
+.os-empty strong { color: var(--ink); font-weight: 500; font-size: 14px; }
+.os-card.is-inv .os-empty strong { color: var(--inv-ink); }
+
+/* Knöpfe und Felder */
+.os-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--ctl); padding: 0 var(--space-5);
+  border-radius: 999px; border: 0; background: var(--inv); color: var(--inv-ink); font-size: 14px; font-weight: 500; white-space: nowrap;
+}
+.os-btn.is-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.os-btn.is-sm { height: var(--ctl-sm); padding: 0 var(--space-3); font-size: 13px; }
+.os-btn:disabled { opacity: 0.5; cursor: progress; }
+.os-input {
+  height: var(--ctl); padding: 0 var(--space-4); border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+  color: var(--ink); font-size: 15px; width: 100%;
+}
+.os-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.os-field label { font-size: 13px; color: var(--muted); }
+.os-error { color: #b42318; font-size: 13px; }
+:root[data-theme="dark"] .os-error { color: #ff8a80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .os-error { color: #ff8a80; } }
+
+/* Handy-Menü (12.11.2026): Die Seitenleiste fährt als Menü von links herein.
+   Oben eine Leiste mit Menüknopf, Logo und Entscheidungen, unten eine schwebende Glas-Leiste
+   mit Home, Tasks und Journal. Rechts daneben sitzt der Braindump-Knopf. */
+.os-mbar, .os-tabbar, .os-drawer-veil, .os-drawer-close { display: none; }
+@media (max-width: 860px) {
+  :root { --pad-card: var(--space-5); --gap-section: var(--space-4); --gap-cards: var(--space-3); --gap-group: var(--space-2); --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); }
+  .os-panel { flex-direction: column; padding: calc(var(--safe-top) + var(--space-2)) var(--space-2) var(--space-2); gap: var(--space-3); }
+  /* Hinter der Statusleiste des iPhones scheint kein Inhalt durch */
+  .os-root::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); background: var(--bg); z-index: 31; }
+
+  /* Leiste oben */
+  .os-mbar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+    position: sticky; top: var(--safe-top); z-index: 30;
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0; padding: var(--space-2) var(--space-3);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(16px); backdrop-filter: saturate(1.4) blur(16px);
+  }
+  .os-mbar-btn {
+    position: relative; width: var(--ctl); height: var(--ctl); border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; text-decoration: none;
+    transition: background-color 0.16s ease, transform 0.12s ease;
+  }
+  .os-mbar-btn:active { transform: scale(0.95); }
+  .os-mbar-btn[aria-current="page"] { background: linear-gradient(135deg, var(--sea), var(--sea-deep)); color: #f4f8fa; border-color: transparent; }
+  .os-mbar-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; text-decoration: none; font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+  .os-mbar-brand img { width: 28px; height: 28px; border-radius: 8px; display: block; flex: none; object-fit: cover; }
+  .os-mbar-count {
+    position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #2b7a92; color: #f4f8fa;
+    font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  /* Das Menü selbst */
+  .os-drawer-veil {
+    display: block; position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.26s ease;
+  }
+  .os-drawer-veil.is-open { opacity: 1; pointer-events: auto; }
+  .os-sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 56; width: min(86vw, 330px); height: auto; align-self: auto;
+    padding: calc(var(--safe-top) + var(--space-4)) var(--space-3) calc(var(--safe-bottom) + var(--space-4)) calc(env(safe-area-inset-left, 0px) + var(--space-3));
+    border-radius: 0 28px 28px 0; background-size: auto, 100% auto, auto; overflow-y: auto; overscroll-behavior: contain;
+    transform: translateX(-105%); visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.28s;
+  }
+  .os-sidebar.is-open { transform: none; visibility: visible; box-shadow: 0 0 60px rgba(0, 0, 0, 0.35); transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s; }
+  .os-brand-row { align-items: center; padding: 0 var(--space-1) var(--space-4) var(--space-3); }
+  .os-brand { padding: 0; }
+  .os-brand-name { font-size: 18px; }
+  .os-collapse-btn { display: none; }
+  .os-drawer-close {
+    display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--ctl); height: var(--ctl); border-radius: 50%;
+    border: 0; background: transparent; color: var(--muted);
+  }
+  .os-drawer-close:active { background: var(--chip); }
+  .os-sidebar .os-nav-link { height: 48px; font-size: 16px; gap: var(--space-4); }
+  .os-sidebar .os-nav-link svg { width: 20px; height: 20px; flex: none; }
+
+  /* Leiste unten: schwebendes Glas (durchscheinend, weichgezeichnet, helle Kante oben) */
+  .os-tabbar {
+    display: flex; position: fixed; z-index: 44; height: 62px; padding: 5px; gap: 2px; border-radius: 999px;
+    left: max(var(--space-3), env(safe-area-inset-left, 0px)); right: calc(max(var(--space-3), env(safe-area-inset-right, 0px)) + 56px + var(--space-2));
+    bottom: max(var(--space-3), calc(var(--safe-bottom) - 10px));
+    background:
+      linear-gradient(180deg, color-mix(in srgb, #fff 16%, transparent), color-mix(in srgb, #fff 3%, transparent) 55%),
+      color-mix(in srgb, var(--card) 46%, transparent);
+    -webkit-backdrop-filter: saturate(1.9) blur(26px); backdrop-filter: saturate(1.9) blur(26px);
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 12px 34px rgba(0, 0, 0, 0.3);
+  }
+  .os-tab {
+    position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 500; line-height: 1.2; text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+  }
+  .os-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .os-tab:active { transform: scale(0.95); }
+  .os-tab[aria-current="page"] {
+    color: var(--ink); font-weight: 600;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--sea) 42%, transparent), color-mix(in srgb, var(--sea-deep) 30%, transparent));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 10px rgba(0, 0, 0, 0.16);
+  }
+}
+
+/* Installierte Mac-App (eigenes Fenster): der abgerundete Rahmen um alles. Keine Höchstbreite (16.11.2026):
+   im Vollbild auf dem großen Bildschirm soll die App die ganze Fläche nutzen. */
+@media (display-mode: standalone) and (min-width: 861px), (display-mode: window-controls-overlay) and (min-width: 861px) {
+  .os-root { padding: 24px 16px; }
+  .os-panel {
+    min-height: calc(100vh - 48px);
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--space-4); gap: var(--space-4);
+  }
+  .os-sidebar { height: calc(100vh - 82px); top: 24px; }
+}
+
+/* Zurück und Breadcrumb über jeder Seite */
+.os-backnav { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-2) 0; min-width: 0; }
+.os-backnav-btn {
+  display: inline-flex; align-items: center; gap: var(--space-1); height: var(--ctl-sm); padding: 0 var(--space-3) 0 var(--space-2); border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; flex: none;
+}
+.os-backnav-btn:hover { background: var(--chip); }
+.os-crumbs { display: flex; align-items: center; gap: var(--space-2); list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--muted); min-width: 0; overflow: hidden; }
+.os-crumbs li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 0; }
+.os-crumbs li + li::before { content: "/"; color: var(--line); color: color-mix(in srgb, var(--muted) 50%, transparent); }
+.os-crumbs a { color: var(--muted); text-decoration: none; }
+.os-crumbs a:hover { color: var(--ink); }
+.os-crumbs [aria-current="page"] { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+
+/* Fester Rahmen (11.11.2026): am Mac bleibt die Sidebar stehen, nur der Inhalt scrollt */
+@media (min-width: 861px) {
+  html, body { height: 100%; overflow: hidden; }
+  .os-root { height: 100dvh; }
+  .os-panel { height: 100%; min-height: 0; gap: var(--space-7); }
+  .os-sidebar { position: relative; top: auto; height: 100%; align-self: stretch; }
+  .os-main {
+    height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth;
+    padding: var(--space-2) var(--space-5) var(--space-7) 0; scrollbar-gutter: stable; scroll-padding-top: var(--space-4);
+  }
+}
+@media (display-mode: standalone) and (min-width: 861px), (display-mode: window-controls-overlay) and (min-width: 861px) {
+  .os-panel { height: calc(100dvh - 48px); min-height: 0; }
+  .os-sidebar { height: 100%; top: auto; }
+}
+/* Schlanke Scrollbalken wie in Notion */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 35%, transparent) transparent; }
+
+/* Weiche Klicks: kurze Übergänge, Knöpfe geben beim Drücken leicht nach */
+.os-btn, .os-next-btn, .os-chip, .os-seg a, .os-seg button, .os-nav-link, .os-round-btn, .os-pill-link, .os-mini-btn,
+.os-icon-btn, .os-backnav-btn, .os-list-item, .os-nf-link, .os-nl-item, .os-calmenu-item, .os-add-btn,
+.os-timer, .os-select, .os-input, .os-text-input, .os-prop-input, .os-card-task, .os-agenda-ev, .os-collapse-btn, .jr-mini, .os-block-tool {
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
+}
+.os-btn:active:not(:disabled), .os-next-btn:active, .os-chip:active, .os-round-btn:active, .os-pill-link:active,
+.os-mini-btn:active, .os-icon-btn:active, .os-backnav-btn:active, .os-seg a:active, .os-seg button:active, .jr-mini:active { transform: scale(0.97); }
+.os-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.os-chip:hover, .os-round-btn:hover, .os-pill-link:hover, .os-next-btn:hover { background-color: var(--chip); }
+.os-seg a:not([aria-current="page"]):hover, .os-seg button:not([aria-pressed="true"]):hover { background: var(--chip); }
+
+/* Seitenwechsel: Inhalt blendet sanft ein */
+.os-page { display: flex; flex-direction: column; gap: var(--gap-section); min-width: 0; animation: os-enter 0.22s ease-out; }
+@keyframes os-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Ladezustand beim Klick, bis die Seite da ist */
+.os-skel { display: flex; flex-direction: column; gap: var(--gap-section); animation: os-enter 0.2s ease-out 0.08s both; }
+.os-skel span { display: block; border-radius: var(--radius-card); background: linear-gradient(90deg, var(--card) 0%, var(--chip) 50%, var(--card) 100%); background-size: 200% 100%; animation: os-shimmer 1.2s ease-in-out infinite; }
+@keyframes os-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Auswahlfelder: eigener Pfeil mit Luft zum Rand */
+select.os-select, select.os-input, select.os-prop-input {
+  -webkit-appearance: none; appearance: none; padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 12px;
+}
+select.os-prop-input { padding-right: 32px; background-position: right 10px center; }
+select.os-select:focus-visible { outline-offset: 2px; }
+
+/* Leiste oben im Inhalt bleibt beim Scrollen stehen (11.11.2026) */
+.os-backnav { min-height: 48px; }
+.os-backnav-quick { margin-left: auto; display: flex; align-items: center; gap: var(--space-1); flex: none; }
+.os-quick {
+  display: inline-flex; align-items: center; gap: var(--space-2); height: var(--ctl-sm); padding: 0 var(--space-3); border-radius: 999px;
+  font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; transition: background-color 0.16s ease, color 0.16s ease;
+}
+.os-quick:hover { background: var(--chip); color: var(--ink); }
+.os-quick[aria-current="page"] { color: var(--ink); background: var(--chip); }
+.os-quick-count {
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #2b7a92; color: #f4f8fa;
+  font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;
+}
+@media (min-width: 861px) {
+  /* Ruhig, solange nichts darunter liegt; beim Scrollen eine schwebende Pille mit Luft zum Rand */
+  .os-backnav {
+    position: sticky; top: var(--space-3); z-index: 20; margin-top: var(--space-1);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2); border-radius: 999px; border: 1px solid transparent;
+    transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+  .os-backnav.is-scrolled {
+    background: color-mix(in srgb, var(--card) 78%, transparent); border-color: var(--line);
+    -webkit-backdrop-filter: saturate(1.4) blur(16px); backdrop-filter: saturate(1.4) blur(16px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+  }
+  .os-backnav .os-crumbs { padding-left: var(--space-1); }
+  /* Einstellungs-Liste bleibt unter der Leiste stehen statt darunter zu rutschen */
+  .os-set > .os-set-nav { top: 84px; max-height: calc(100dvh - 108px); overflow-y: auto; }
+}
+@media (max-width: 860px) { .os-backnav-quick { display: none; } }

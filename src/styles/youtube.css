@@ -1,0 +1,165 @@
+/* YouTube-Studio (Karte 24): Phasen-Board, Tabelle, Kalender mit Thumbnails, Rhythmus, Video-Detail, Teleprompter. */
+
+.os-yt-quick { display: flex; gap: var(--gap-tight); align-items: center; flex: 0 1 420px; min-width: 240px; }
+.os-yt-quick .os-add-input { flex: 1; min-width: 0; }
+
+/* Karten im Board */
+.os-yt-col { flex-basis: 236px; }
+.os-yt-card {
+  display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border-radius: 18px; background: var(--chip); color: var(--ink);
+  text-decoration: none; border: 1px solid transparent; cursor: pointer;
+}
+.os-yt-card:hover { border-color: var(--line); }
+.os-yt-card.is-dragging { opacity: 0.4; }
+.os-yt-thumb { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: block; background: var(--track); }
+.os-yt-card-title { font-size: 14px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; padding: 0 2px; }
+.os-yt-claude { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; }
+.os-yt-rowlink { color: inherit; text-decoration: none; }
+.os-yt-clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 380px; white-space: normal; }
+
+/* Kalender */
+.os-yt-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); }
+.os-yt-cal-wd { font-size: 12px; color: var(--muted); padding: 0 6px 2px; }
+.os-yt-cal-day {
+  min-height: 116px; border-radius: 14px; background: var(--chip); padding: var(--space-2); display: flex; flex-direction: column; gap: var(--space-2); min-width: 0;
+}
+.os-yt-cal-day.is-other { background: transparent; border: 1px solid var(--line); }
+.os-yt-cal-day.is-other .os-yt-cal-num { color: var(--muted); }
+.os-yt-cal-day.is-today { box-shadow: inset 0 0 0 2px var(--ink); }
+.os-yt-cal-num { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; padding: 0 2px; font-variant-numeric: tabular-nums; }
+.os-yt-cal-add {
+  width: 24px; height: 24px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 16px; line-height: 1;
+  opacity: 0; transition: opacity 0.12s;
+}
+.os-yt-cal-day:hover .os-yt-cal-add, .os-yt-cal-add:focus-visible { opacity: 1; }
+@media (hover: none) { .os-yt-cal-add { opacity: 0.6; } }
+.os-yt-cal-add:hover { background: var(--card); color: var(--ink); }
+.os-yt-cal-item { display: block; text-decoration: none; color: var(--ink); border-radius: 10px; overflow: hidden; }
+.os-yt-cal-item img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.os-yt-cal-draft {
+  display: flex; flex-direction: column; gap: 2px; padding: var(--space-2); font-size: 12px; line-height: 1.3; font-weight: 500;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 10px; overflow-wrap: anywhere;
+}
+.os-yt-cal-item:not(.is-draft) .os-yt-cal-draft { border-style: solid; }
+.os-yt-cal-kicker { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+@media (max-width: 760px) {
+  .os-yt-cal { gap: 3px; }
+  .os-yt-cal-day { min-height: 72px; padding: 3px; border-radius: 10px; }
+  .os-yt-cal-draft { font-size: 10px; padding: 3px 4px; }
+  .os-yt-cal-kicker { display: none; }
+}
+
+/* Ziel und Rhythmus (Petrol aus dem App-Symbol statt Pipeline-Orange) */
+.os-yt-bar .is-won, .os-yt-bar ~ .os-pipe-legend i.is-won { background: #2b7a92; }
+.os-yt-bar .is-offer, .os-yt-bar ~ .os-pipe-legend i.is-offer {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, #2b7a92 45%, transparent) 0 6px, color-mix(in srgb, #2b7a92 20%, transparent) 6px 12px);
+}
+.os-yt-weeks { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.os-yt-week, .os-yt-key {
+  width: 22px; height: 22px; border-radius: 6px; background: var(--track); display: inline-block; flex: none; position: relative;
+}
+.os-yt-key { width: 12px; height: 12px; border-radius: 3px; }
+.os-yt-week.is-posted, .os-yt-key.is-posted { background: color-mix(in srgb, #2b7a92 65%, transparent); }
+.os-yt-week.is-more, .os-yt-key.is-more { background: #2b7a92; }
+.os-yt-week.is-future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.os-yt-week.is-planned, .os-yt-key.is-planned { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, #2b7a92 70%, transparent); }
+.os-yt-week.is-now { outline: 2px solid var(--ink); outline-offset: 1px; }
+.os-yt-week.is-goal::after { content: ""; position: absolute; left: 3px; right: 3px; bottom: -5px; height: 2px; border-radius: 2px; background: var(--muted); }
+.os-yt-weeks-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.os-yt-goal-form { display: grid; grid-template-columns: repeat(4, minmax(0, 160px)); gap: var(--space-3); align-items: end; }
+.os-yt-goal-form > .os-dialog-row, .os-yt-goal-form > p { grid-column: 1 / -1; }
+@media (max-width: 760px) { .os-yt-goal-form { grid-template-columns: 1fr 1fr; } }
+
+/* Video-Detail */
+.os-yt-detail { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--gap-cards); align-items: start; }
+.os-yt-detail-main, .os-yt-detail-side { display: flex; flex-direction: column; gap: var(--gap-cards); min-width: 0; }
+@media (max-width: 1100px) { .os-yt-detail { grid-template-columns: 1fr; } .os-yt-detail-side { order: -1; } }
+.os-yt-script-input {
+  width: 100%; min-height: 62vh; border-radius: 16px; border: 1px solid var(--line); background: var(--chip); color: var(--ink);
+  font: inherit; font-size: 16px; line-height: 1.65; padding: var(--space-4) var(--space-5); resize: vertical;
+}
+.os-yt-prop-area { padding-top: var(--space-2); padding-bottom: var(--space-2); resize: vertical; line-height: 1.45; }
+.os-yt-hero { display: block; border-radius: 16px; overflow: hidden; }
+.os-yt-hero img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.os-yt-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+.os-yt-stats div { background: var(--chip); border-radius: 14px; padding: var(--space-3); min-width: 0; }
+.os-yt-stats dt { font-size: 11px; color: var(--muted); }
+.os-yt-stats dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.os-yt-curve { width: 100%; height: 72px; display: block; }
+.os-yt-curve .is-area { fill: color-mix(in srgb, #2b7a92 18%, transparent); }
+.os-yt-curve .is-line { fill: none; stroke: #2b7a92; stroke-width: 2; }
+.os-yt-tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: 13px; }
+.os-yt-tasks li { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); border-radius: 12px; background: var(--chip); }
+.os-yt-tasks li.os-card-meta { background: transparent; padding: 0 var(--space-3); }
+.os-yt-tasks a { color: var(--ink); text-decoration: none; font-weight: 500; }
+/* Neue Aufgabe in der Video-Kachel: Zeile und Hinweis eng zusammen. Die Grundregel von .os-yt-quick (flex-basis 420px) gilt
+   für die Kopfzeile der Übersicht und würde die Zeile in der senkrechten Kachel 420px hoch machen. */
+.os-yt-task-add { display: flex; flex-direction: column; gap: var(--space-2); }
+.os-yt-task-add .os-yt-quick { flex: none; min-width: 0; }
+.os-yt-task-add .os-next-btn { flex: none; white-space: nowrap; }
+
+/* Teleprompter: immer dunkel, große Schrift, Leiste blendet sich beim Laufen aus */
+.os-prompter {
+  position: fixed; inset: 0; z-index: 100; background: #000; color: #f5f5f3; display: flex; flex-direction: column; outline: none;
+  cursor: none;
+}
+.os-prompter.is-chrome { cursor: default; }
+.os-prompter-bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 18px 12px; background: rgba(20, 20, 20, 0.92); font-size: 13px;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.os-prompter.is-chrome .os-prompter-bar { opacity: 1; pointer-events: auto; }
+.os-prompter-btn {
+  height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2); background: transparent; color: #f5f5f3;
+  font: inherit; font-size: 14px; font-weight: 500;
+}
+.os-prompter-btn.is-main { background: #f5f5f3; color: #111; border-color: transparent; min-width: 92px; }
+.os-prompter-check, .os-prompter-range { display: inline-flex; align-items: center; gap: 8px; color: #cfcfcc; white-space: nowrap; }
+.os-prompter-range input { width: 110px; accent-color: #f5f5f3; }
+.os-prompter-check input { width: 18px; height: 18px; accent-color: #f5f5f3; }
+.os-prompter-hint { color: #8a8a87; font-size: 12px; margin-left: auto; }
+.os-prompter-scroll { flex: 1; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.os-prompter-scroll::-webkit-scrollbar { display: none; }
+.os-prompter-text {
+  margin: 0 auto; padding: 38vh 0 70vh; line-height: 1.32; font-weight: 600; letter-spacing: -0.005em; overflow-wrap: anywhere;
+  max-width: calc(100% - 48px);
+}
+.os-prompter-text p { margin: 0 0 0.5em; }
+.os-prompter-text h2 { margin: 0.6em 0 0.35em; font-size: 0.62em; font-weight: 700; color: #7fb8c9; text-transform: uppercase; letter-spacing: 0.05em; }
+.os-prompter-text .is-li { padding-left: 1em; text-indent: -0.7em; }
+.os-prompter-text .is-li::before { content: "• "; color: #7fb8c9; }
+.os-prompter-text .is-quote { color: #d9d9d4; font-style: italic; }
+.os-prompter-gap { height: 0.6em; }
+.os-prompter-line {
+  position: absolute; left: 0; right: 0; top: 38vh; height: 0; z-index: 1; pointer-events: none;
+  border-top: 2px solid rgba(127, 184, 201, 0.35);
+}
+.os-prompter-line::before {
+  content: ""; position: absolute; left: 10px; top: -9px; border: 8px solid transparent; border-left: 12px solid rgba(127, 184, 201, 0.8);
+}
+.os-prompter-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.08); }
+.os-prompter-progress span { display: block; height: 100%; background: rgba(127, 184, 201, 0.7); }
+.os-yt-link { display: flex; align-items: center; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.os-yt-link.is-empty { color: var(--muted); text-decoration: none; }
+
+/* Kalender: Pfeile, Umschalter, Jahr mit Punkten */
+.os-yt-cal-tools { display: flex; align-items: center; gap: var(--gap-tight); flex-wrap: wrap; }
+.os-yt-arrow { width: var(--ctl); height: var(--ctl); border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.os-yt-year { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); }
+@media (max-width: 1100px) { .os-yt-year { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .os-yt-year { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+.os-yt-year-month { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.os-yt-year-name { border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; text-align: left; padding: 0; text-transform: capitalize; }
+.os-yt-year-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.os-yt-year-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.os-yt-year-wd { font-size: 10px; color: var(--muted); text-align: center; }
+.os-yt-year-day {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 10px;
+  color: var(--muted); font-variant-numeric: tabular-nums; border: 0; background: transparent; padding: 0; font-family: inherit;
+}
+.os-yt-year-day.is-today { box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.os-yt-year-day.has-video { background: #2b7a92; color: #fff; font-weight: 600; cursor: pointer; }
+.os-yt-year-day.has-video.is-planned { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px #2b7a92; }
+.os-yt-dot { width: 10px; height: 10px; border-radius: 50%; background: #2b7a92; display: inline-block; }
+.os-yt-dot.is-planned { background: transparent; box-shadow: inset 0 0 0 1.5px #2b7a92; }

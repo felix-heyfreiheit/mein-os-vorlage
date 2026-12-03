@@ -1,0 +1,399 @@
+#!/usr/bin/env node
+// Mein OS · Kommandozeile für Claude-Sessions. Installiert unter ~/.local/bin/mein-os.
+//
+//   mein-os aufgabe "Titel" [--notiz "…"] [--faellig 2026-11-20] [--prio 1|2|3] [--projekt "Name"] [--bereich "Name"]
+//   mein-os liste
+//   mein-os inbox
+//   mein-os notizen [suche] [--tag "Meeting Notes"]
+//   mein-os notiz <id>
+//   mein-os notiz-neu "Titel" --datei pfad.md [--ordner "Name"] [--tag "A,B"]
+//   mein-os video …   (YouTube-Studio: liste, zeigen, neu, phase, setzen, skript, import, zahlen)
+//   mein-os mail …    (Mail-Abgleich: stand, abgleich, erledigt, aufgabe, postfach, tag)
+//   mein-os ping "Titel" [--text "…"] [--link /pfad|https://mail.google.com/…] [--tag name]   (Push an deine Geräte)
+//
+// Legt Aufgaben in der Inbox von https://os.example.com an bzw. listet die offenen.
+
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+// Einstellungen vom Mac: ~/.config/secrets/mein-os.env (Vorlage: hooks/mein-os.env.example)
+const ENV = (() => {
+  const o = {};
+  try {
+    for (const l of fs.readFileSync(path.join(os.homedir(), ".config/secrets/mein-os.env"), "utf8").split("\n")) {
+      const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
+      if (m) o[m[1]] = m[2].replace(/^["']|["']$/g, "");
+    }
+  } catch {}
+  return o;
+})();
+const SETUP = (k, d) => process.env[k] || ENV[k] || d;
+const PROFIL = { name: SETUP("MEIN_OS_NAME", "Ich"), genitiv: SETUP("MEIN_OS_GENITIV", "meine"), os: SETUP("MEIN_OS_TITEL", "Mein OS") };
+const VAULT_DIR = SETUP("MEIN_OS_VAULT", path.join(os.homedir(), "Documents", "Notizen"));
+
+// Notizen aus dem OS (Braindump, Chat) ins Vault legen: 01 Inbox im Second Brain
+const VAULT_INBOX = path.join(VAULT_DIR, "01 Inbox");
+async function pullNotes(url, token) {
+  const res = await fetch(`${url}/api/claude/notes`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+  if (!res.ok) return 0;
+  const { notes } = await res.json();
+  if (!notes?.length || !fs.existsSync(VAULT_INBOX)) return 0;
+  const done = [];
+  for (const n of notes) {
+    const d = new Date(n.created_at);
+    const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
+    const safe = String(n.title).replace(/[\\/:*?"<>|#^\[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Notiz";
+    let file = path.join(VAULT_INBOX, `${safe} (${stamp}).md`);
+    if (fs.existsSync(file)) file = path.join(VAULT_INBOX, `${safe} (${stamp}, ${n.id}).md`);
+    const body = `---\nquelle: mein-os-${n.source}\nerstellt: ${d.toISOString().slice(0, 16).replace("T", " ")}\n---\n\n# ${n.title}\n\n${n.content}\n`;
+    fs.writeFileSync(file, body);
+    done.push(n.id);
+  }
+  await fetch(`${url}/api/claude/notes`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    body: JSON.stringify({ ids: done }),
+    signal: AbortSignal.timeout(8000),
+  });
+  return done.length;
+}
+
+// Vault-Markdown für den Block-Editor der OS-Notizen: der kennt keine Tabellen, Obsidian-Links und Trennlinien.
+// Tabellenzeilen werden Listenpunkte („Zelle · Zelle“), [[pfad|Name]] wird Name, Einrückung per zwei Leerzeichen wird Tab.
+function fuerEditor(md) {
+  const out = [];
+  const lines = md.split("\n");
+  const trenner = (l) => /^\s*\|?\s*:?-{3,}/.test(l ?? "") && (l ?? "").includes("|");
+  for (const [i, line] of lines.entries()) {
+    if (trenner(line) || trenner(lines[i + 1])) continue; // Trennzeile und Kopfzeile der Tabelle
+    if (/^\s*-{3,}\s*$/.test(line)) continue;
+    if (/^\s*\|.*\|\s*$/.test(line)) {
+      const cells = line.trim().slice(1, -1).split("|").map((c) => c.trim()).filter(Boolean);
+      out.push(`- ${cells.join(" · ")}`);
+      continue;
+    }
+    out.push(line.replace(/^( {2})+(?=[-*\d])/, (s) => "\t".repeat(s.length / 2)));
+  }
+  return out
+    .join("\n")
+    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2")
+    .replace(/\[\[([^\]]+)\]\]/g, (_, p) => p.split("/").pop())
+    .replace(/\n{3,}/g, "\n\n");
+}
+
+const CONFIG = path.join(os.homedir(), ".config/secrets/mein-os.env");
+const cfg = {};
+try {
+  for (const line of fs.readFileSync(CONFIG, "utf8").split("\n")) {
+    const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
+    if (m) cfg[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+} catch {
+  console.error(`Konfiguration fehlt: ${CONFIG}`);
+  process.exit(1);
+}
+const URL_ = cfg.MEIN_OS_URL || "https://os.example.com";
+const headers = { "content-type": "application/json", authorization: `Bearer ${cfg.MEIN_OS_TOKEN}` };
+
+// ---------- YouTube-Studio ----------
+// Videos sind im OS ein eigener Typ. Research, Transkript und Learnings bleiben im Vault, das finale Skript lebt im OS.
+// Nichts hiervon ändert etwas auf YouTube.
+
+async function api(method, pathname, body) {
+  const res = await fetch(`${URL_}${pathname}`, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(60000) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error(`Fehler: ${data.error ?? res.status}`);
+    process.exit(1);
+  }
+  return data;
+}
+
+const PHASEN = {
+  idee: "idee", konzept: "konzept", skript: "skript", dreh: "dreh", schnitt: "schnitt",
+  verpackung: "verpackung", titel: "verpackung", thumbnail: "verpackung", "titel-und-thumbnail": "verpackung",
+  upload: "upload", live: "live", veroeffentlicht: "live", nachbereitung: "nachbereitung", learnings: "nachbereitung",
+};
+const YT_ORDNER = path.join(VAULT_DIR, SETUP("MEIN_OS_YOUTUBE_ORDNER", "03 Bereiche/YouTube"));
+
+function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
+  const fm = {};
+  if (m) {
+    for (const line of m[1].split("\n")) {
+      const kv = line.match(/^([a-z_]+):\s*(.*)$/);
+      if (kv) fm[kv[1]] = kv[2].trim().replace(/^["']|["']$/g, "");
+    }
+  }
+  return { fm, body: m ? text.slice(m[0].length) : text };
+}
+
+function vaultVideos() {
+  const list = [];
+  for (const dir of fs.readdirSync(YT_ORDNER).filter((d) => /^Video-\d+/.test(d)).sort()) {
+    const page = path.join(YT_ORDNER, dir, `${dir}.md`);
+    if (!fs.existsSync(page)) continue;
+    const { fm, body } = frontmatter(fs.readFileSync(page, "utf8"));
+    // Checkliste „Produktion“ (15 Schritte aus dem Skill youtube-produktion): erster offener Schritt
+    const steps = [...body.matchAll(/^- \[([ xX])\] (\d+) /gm)].map((m) => ({ done: m[1] !== " ", n: Number(m[2]) }));
+    const open = steps.find((s) => !s.done);
+    const nr = Number(fm.nummer ?? dir.match(/^Video-(\d+)/)[1]);
+    const v = {
+      nummer: Number.isInteger(nr) ? nr : null,
+      status: fm.status || "",
+      titel: fm.titel || "",
+      arbeitstitel: dir.replace(/^Video-\d+-/, "").replace(/-/g, " "),
+      youtube_id: fm.youtube_id || "",
+      veroeffentlicht: /^\d{4}-\d{2}-\d{2}$/.test(fm.veroeffentlicht ?? "") ? fm.veroeffentlicht : "",
+      laenge: fm.laenge || "",
+      thema: fm.thema || "",
+      vault_pfad: `03 Bereiche/YouTube/${dir}`,
+      naechster_schritt: steps.length ? (open ? open.n : 99) : null,
+    };
+    const skript = fs.readdirSync(path.join(YT_ORDNER, dir)).find((f) => /^Video-\d+-Skript-final\.md$/.test(f));
+    if (skript) {
+      const s = frontmatter(fs.readFileSync(path.join(YT_ORDNER, dir, skript), "utf8"));
+      v.skript = s.body.trim();
+      v.skript_status = s.fm.status || "";
+    }
+    list.push(v);
+  }
+  return list;
+}
+
+// Felder für setzen und neu (Namen wie im Frontmatter der Video-Seite)
+const FELDER = ["nummer", "arbeitstitel", "titel", "phase", "geplant", "veroeffentlicht", "youtube_id", "laenge", "thema", "notizen", "vault_pfad"];
+function felder(flags) {
+  const out = {};
+  for (const k of FELDER) if (k in flags) out[k] = k === "nummer" ? (flags[k] === "" ? null : Number(flags[k])) : flags[k];
+  if (out.phase) {
+    const p = PHASEN[out.phase.toLowerCase()];
+    if (!p) {
+      console.error(`Unbekannte Phase: ${out.phase}. Möglich: ${Object.keys(PHASEN).join(", ")}`);
+      process.exit(1);
+    }
+    out.phase = p;
+  }
+  return out;
+}
+
+async function video(words, flags) {
+  const [sub, ref, ...rest] = words;
+  if (sub === "liste" || !sub) {
+    const { videos } = await api("GET", "/api/claude/videos");
+    if (!videos.length) console.log("Noch keine Videos im OS. Startbestand: mein-os video import");
+    for (const v of videos) {
+      const nr = v.nummer != null ? String(v.nummer).padStart(2, "0") : "--";
+      console.log(`${nr} [${v.phaseLabel}] ${v.titel || "Ohne Titel"}${v.veroeffentlicht ? ` · live ${v.veroeffentlicht}` : v.geplant ? ` · geplant ${v.geplant}` : ""}${v.offeneAufgaben ? ` · ${v.offeneAufgaben} Aufgaben` : ""} (id:${v.id})`);
+    }
+  } else if (sub === "zeigen") {
+    const { video: v, url } = await api("GET", `/api/claude/videos?video=${encodeURIComponent(ref ?? "")}`);
+    console.log(`# ${v.titel || v.arbeitstitel}\nPhase: ${v.phaseLabel}\nNummer: ${v.nummer ?? ""}\nGeplant: ${v.geplant ?? ""}\nVeröffentlicht: ${v.veroeffentlicht ?? ""}\nYouTube-ID: ${v.youtubeId}\nThema: ${v.thema}\nVault: ${v.vaultPfad}\n${URL_}${url}\n\n## Skript\n\n${v.skript || "(leer)"}\n\n## Notizen\n\n${v.notizen || "(leer)"}`);
+  } else if (sub === "phase") {
+    const phase = rest[0] ?? flags.phase;
+    if (!ref || !phase) {
+      console.error("Beispiel: mein-os video phase 6 schnitt");
+      process.exit(1);
+    }
+    const d = await api("POST", "/api/claude/videos", { action: "setzen", video: ref, ...felder({ phase }) });
+    console.log(`Video ${ref} steht jetzt in ${PHASEN[phase.toLowerCase()]} (${URL_}${d.url})`);
+  } else if (sub === "setzen") {
+    const f = felder(flags);
+    if (!ref || !Object.keys(f).length) {
+      console.error(`Beispiel: mein-os video setzen 6 --titel "…" --youtube_id abc123def45 --veroeffentlicht 2026-11-16\nFelder: ${FELDER.join(", ")}`);
+      process.exit(1);
+    }
+    const d = await api("POST", "/api/claude/videos", { action: "setzen", video: ref, ...f });
+    console.log(`Gespeichert (${URL_}${d.url})`);
+  } else if (sub === "neu") {
+    const titel = [ref, ...rest].filter(Boolean).join(" ").trim();
+    const d = await api("POST", "/api/claude/videos", { action: "neu", arbeitstitel: titel || "Neue Idee", ...felder(flags) });
+    console.log(`Angelegt: ${titel || "Neue Idee"} (${URL_}${d.url})`);
+  } else if (sub === "skript") {
+    if (!ref) {
+      console.error("Beispiel: mein-os video skript 6 --datei Video-06-Skript-final.md   (ins OS)\n          mein-os video skript 6 --vault                             (Kopie aus dem OS ins Vault)");
+      process.exit(1);
+    }
+    if (flags.datei) {
+      const { body } = frontmatter(fs.readFileSync(flags.datei, "utf8"));
+      const d = await api("POST", "/api/claude/videos", { action: "setzen", video: ref, skript: body.trim() });
+      console.log(`Skript im OS gespeichert (${URL_}${d.url})`);
+    } else if ("vault" in flags) {
+      const { video: v } = await api("GET", `/api/claude/videos?video=${encodeURIComponent(ref)}`);
+      if (!v.vaultPfad) {
+        console.error("Das Video hat keinen Vault-Ordner. Erst setzen: mein-os video setzen <nr> --vault_pfad \"03 Bereiche/YouTube/Video-NN-…\"");
+        process.exit(1);
+      }
+      const dir = path.join(VAULT_DIR, v.vaultPfad);
+      const nr = String(v.nummer ?? "").padStart(2, "0");
+      let file = path.join(dir, `Video-${nr}-Skript-final.md`);
+      // Eine von Hand gepflegte Skript-Datei nie überschreiben, nur eine Kopie aus dem OS
+      if (fs.existsSync(file) && !/^quelle: mein-os$/m.test(fs.readFileSync(file, "utf8"))) file = path.join(dir, `Video-${nr}-Skript-aus-OS.md`);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(file, `---\ntyp: skript\nvideo: ${v.nummer ?? ""}\nquelle: mein-os\nstand: ${new Date().toISOString().slice(0, 10)}\n---\n\n${v.skript}\n`);
+      console.log(`Kopie im Vault: ${file}`);
+    } else {
+      const { video: v } = await api("GET", `/api/claude/videos?video=${encodeURIComponent(ref)}`);
+      console.log(v.skript || "(leer)");
+    }
+  } else if (sub === "import") {
+    const list = vaultVideos();
+    const d = await api("POST", "/api/claude/videos", { action: "import", videos: list });
+    console.log(`${list.length} Video-Ordner gelesen: ${d.neu} neu, ${d.aktualisiert} abgeglichen.`);
+  } else if (sub === "zahlen") {
+    // Zahlen aus dem YouTube-Sammler auf dem Server (youtube.db) ins OS holen
+    const { execFileSync } = await import("node:child_process");
+    const raw = execFileSync("ssh", ["-o", "ConnectTimeout=20", `root@${SETUP("MEIN_OS_SERVER", "")}`, "cd /root/youtube-sammler && python3 -I youtube-sammler.py export"], {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    // Traffic-Quellen braucht das OS nicht, sie wachsen mit jedem Tag (nginx nimmt höchstens 1 MB)
+    const exp = JSON.parse(raw);
+    for (const v of exp.videos ?? []) delete v.quellen;
+    const d = await api("POST", "/api/claude/videos", { action: "zahlen", export: exp });
+    console.log(`Zahlen übernommen: ${d.aktualisiert} Videos aktualisiert, ${d.neu} veröffentlichte Videos neu angelegt.`);
+  } else {
+    console.log(`YouTube-Studio im OS:
+  mein-os video liste
+  mein-os video zeigen <nr>                       (Felder, Skript, Notizen)
+  mein-os video neu "Arbeitstitel" [--phase idee] [--geplant JJJJ-MM-TT] [--thema "…"]
+  mein-os video phase <nr> <phase>                (${[...new Set(Object.values(PHASEN))].join(", ")})
+  mein-os video setzen <nr> --feld wert           (${FELDER.join(", ")})
+  mein-os video skript <nr> [--datei pfad.md | --vault]
+  mein-os video import                            (Video-Ordner aus dem Vault einlesen)
+  mein-os video zahlen                            (Zahlen aus youtube.db auf dem Server holen)
+<nr> ist die Videonummer, eine YouTube-ID oder id:<n>.`);
+  }
+}
+
+// ---------- Mail-Abgleich ----------
+// Für die geplante Aufgabe postfach-morgen. Gmail liest nur sie, das OS merkt sich Thread und Aufgabe.
+// Ausgabe als JSON, damit der Lauf sie sicher auswerten kann.
+async function mail(words, flags) {
+  const sub = words[0];
+  const out = (d) => console.log(JSON.stringify(d, null, 2));
+  if (sub === "stand") {
+    out(await api("GET", "/api/claude/mail"));
+  } else if (sub === "abgleich") {
+    const posteingang = words.slice(1).flatMap((w) => w.split(",")).map((w) => w.trim()).filter(Boolean);
+    out(await api("POST", "/api/claude/mail", { aktion: "abgleich", posteingang, leer: "leer" in flags }));
+  } else if (sub === "aufgabe") {
+    out(await api("POST", "/api/claude/mail", {
+      aktion: "aufgabe", thread: flags.thread, titel: flags.titel, notiz: flags.notiz, faellig: flags.faellig,
+      prio: flags.prio, link: flags.link, absender: flags.von, bereich: flags.bereich, update: flags.update, letzte: flags.letzte,
+    }));
+  } else if (sub === "erledigt") {
+    out(await api("POST", "/api/claude/mail", { aktion: "erledigt", threads: words.slice(1).flatMap((w) => w.split(",")).filter(Boolean) }));
+  } else if (sub === "postfach") {
+    const raw = flags.datei ? fs.readFileSync(flags.datei, "utf8") : fs.readFileSync(0, "utf8");
+    out(await api("POST", "/api/claude/mail", { aktion: "postfach", ...JSON.parse(raw) }));
+  } else if (sub === "tag") {
+    const d = words[1] ?? new Intl.DateTimeFormat("en-CA", { timeZone: cfg.MEIN_OS_ZEITZONE || "Europe/Berlin" }).format(new Date());
+    out(await api("GET", `/api/claude/mail?tag=${encodeURIComponent(d)}`));
+  } else {
+    console.log(`Nutzung (Mail-Abgleich, Ausgabe als JSON):
+  mein-os mail stand                       offene Mail-Aufgaben (das OS archiviert nie Mails)
+  mein-os mail abgleich <thread> <thread>  alle Threads im Posteingang; fehlende = von ${PROFIL.name} archiviert, Aufgabe erledigt
+  mein-os mail abgleich --leer             Posteingang ist komplett leer
+  mein-os mail aufgabe --thread <id> --titel "…" [--notiz "…"] [--faellig JJJJ-MM-TT] [--prio 1-3]
+                        [--link https://mail.google.com/…] [--von "Name · Do 12.11."] [--bereich "Name"] [--update "neue Antwort …"]
+                        --letzte <ISO-Zeit der neuesten Nachricht im Thread>
+                        (abgehakte oder gelöschte Aufgabe kommt nur wieder, wenn --letzte neuer ist als beim letzten Mal)
+  mein-os mail erledigt <thread> …         ${PROFIL.name} hat geantwortet und die Sache erledigt: Aufgabe nach „Erledigt“
+  mein-os mail postfach --datei x.json     Startseite {warten, kenntnis, notiz, posteingang}
+                                            Punkte: {thread, titel, detail, von, link, seit JJJJ-MM-TT}
+  mein-os mail tag [JJJJ-MM-TT]            heute neu und erledigt (für die Daily Note)`);
+  }
+}
+
+const [cmd, ...rest] = process.argv.slice(2);
+const flags = {};
+const words = [];
+for (let i = 0; i < rest.length; i++) {
+  if (rest[i].startsWith("--")) flags[rest[i].slice(2)] = rest[++i] ?? "";
+  else words.push(rest[i]);
+}
+
+if (cmd === "aufgabe") {
+  const title = words.join(" ").trim();
+  if (!title) {
+    console.error('Titel fehlt. Beispiel: mein-os aufgabe "Angebot verschicken" --faellig 2026-11-20');
+    process.exit(1);
+  }
+  const res = await fetch(`${URL_}/api/claude/tasks`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ title, notes: flags.notiz, due: flags.faellig, priority: flags.prio, project: flags.projekt, area: flags.bereich, video: flags.video }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error(`Nicht angelegt: ${data.error ?? res.status}`);
+    process.exit(1);
+  }
+  console.log(`Angelegt in der Inbox: ${title} (${URL_}${data.url})`);
+} else if (cmd === "liste") {
+  const res = await fetch(`${URL_}/api/claude/tasks`, { headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error(`Fehler: ${data.error ?? res.status}`);
+    process.exit(1);
+  }
+  for (const t of data.tasks) {
+    console.log(`#${t.id} [${t.status}] ${t.title}${t.faellig ? ` · fällig ${t.faellig}` : ""}${t.projekt ? ` · ${t.projekt}` : ""}`);
+  }
+} else if (cmd === "notizen") {
+  const q = new URLSearchParams({ q: words.join(" ") });
+  if (flags.tag) q.set("tag", flags.tag);
+  const res = await fetch(`${URL_}/api/claude/notizen?${q}`, { headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error(`Fehler: ${data.error ?? res.status}`);
+    process.exit(1);
+  }
+  if (!data.notes.length) console.log("Keine Notizen gefunden.");
+  for (const n of data.notes) {
+    console.log(`#${n.id} ${n.title || "Ohne Titel"}${n.tags.length ? ` [${n.tags.join(", ")}]` : ""}${n.preview ? `\n    ${n.preview}` : ""}`);
+  }
+} else if (cmd === "notiz") {
+  const res = await fetch(`${URL_}/api/claude/notizen?id=${encodeURIComponent(words[0] ?? "")}`, { headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error(`Fehler: ${data.error ?? res.status}`);
+    process.exit(1);
+  }
+  console.log(`# ${data.title || "Ohne Titel"}\n\n${data.markdown}\n\n(${URL_}${data.url})`);
+} else if (cmd === "notiz-neu") {
+  // mein-os notiz-neu "Titel" --datei pfad.md [--ordner "Name"] [--tag "A,B"] [--id <nr>]   (ohne --datei liest es stdin, mit --id überschreiben)
+  const raw = flags.datei ? fs.readFileSync(flags.datei, "utf8") : fs.readFileSync(0, "utf8");
+  const body = fuerEditor(raw.replace(/^---\n[\s\S]*?\n---\n?/, "").trim()).replace(/^# .*\n+/, ""); // erste H1 ist der Titel
+  const tags = flags.tag ? String(flags.tag).split(",").map((t) => t.trim()).filter(Boolean) : [];
+  const res = await fetch(`${URL_}/api/claude/notizen`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ title: words.join(" "), body, tags, ordner: flags.ordner, id: flags.id ? Number(flags.id) : undefined }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error(`Fehler: ${data.error ?? res.status}`);
+    process.exit(1);
+  }
+  console.log(`Notiz #${data.id} ${flags.id ? "aktualisiert" : "angelegt"}: ${URL_}${data.url}`);
+} else if (cmd === "inbox") {
+  const n = await pullNotes(URL_, cfg.MEIN_OS_TOKEN);
+  console.log(n ? `${n} Notiz(en) nach „01 Inbox“ gelegt.` : "Keine neuen Notizen.");
+} else if (cmd === "video") {
+  await video(words, flags);
+} else if (cmd === "mail") {
+  await mail(words, flags);
+} else if (cmd === "ping") {
+  const titel = words.join(" ").trim();
+  if (!titel) {
+    console.error('Nutzung: mein-os ping "Titel" [--text "…"] [--link /pfad|https://mail.google.com/…] [--tag name]');
+    process.exit(1);
+  }
+  const r = await api("POST", "/api/claude/push", { title: titel, body: flags.text ?? "", url: flags.link ?? "/", tag: flags.tag ?? "claude" });
+  console.log(JSON.stringify(r));
+} else {
+  console.log('Nutzung:\n  mein-os aufgabe "Titel" [--notiz "…"] [--faellig JJJJ-MM-TT] [--prio 1-3] [--projekt "Name"] [--bereich "Name"] [--video <nr>]\n  mein-os liste\n  mein-os inbox   (Notizen aus Braindump und Chat ins Vault holen)\n  mein-os notizen [suche] [--tag "Name"]   (Notizen im OS durchsuchen)\n  mein-os notiz <id>   (eine Notiz komplett lesen)\n  mein-os notiz-neu "Titel" --datei pfad.md [--ordner "Name"] [--tag "A,B"] [--id <nr>]   (Notiz im OS anlegen, mit --id überschreiben)\n  mein-os video   (YouTube-Studio, Hilfe mit mein-os video hilfe)\n  mein-os mail   (Mail-Abgleich für postfach-morgen, Hilfe mit mein-os mail hilfe)\n  mein-os ping \"Titel\" [--text \"…\"] [--link /pfad] [--tag name]   (Push an deine Geräte)');
+}

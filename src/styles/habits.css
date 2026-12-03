@@ -1,0 +1,83 @@
+/* Habit Tracker (16.11.2026): Aufbau wie gängige Habit-Apps (Serie links, Tage rechts, Name darunter).
+   17.11.2026: Erledigte Tage jetzt als volle Farbfläche mit weißem Haken,
+   Blitz gefüllt, heute offen als Ring in der Habit-Farbe, dazu ein Icon pro Habit in seiner Farbe. */
+
+.os-habits {
+  --habit-cell: 40px; --habit-lead: 64px; --habit-n: 7;
+  display: flex; flex-direction: column; gap: var(--gap-cards); width: 100%; max-width: 1720px; container-type: inline-size;
+}
+/* Mehr Platz, mehr Tage (16.11.2026): 7, 14, 21 oder 28 Tage je nach Breite, heute immer rechts */
+.os-habits [data-w="1"], .os-habits [data-w="2"], .os-habits [data-w="3"] { display: none; }
+@container (min-width: 900px) { .os-habits > * { --habit-n: 14; } .os-habits [data-w="1"] { display: grid; } .os-habits .os-habit-dayhead[data-w="1"] { display: flex; } }
+@container (min-width: 1250px) { .os-habits > * { --habit-n: 21; } .os-habits [data-w="2"] { display: grid; } .os-habits .os-habit-dayhead[data-w="2"] { display: flex; } }
+@container (min-width: 1600px) { .os-habits > * { --habit-n: 28; } .os-habits [data-w="3"] { display: grid; } .os-habits .os-habit-dayhead[data-w="3"] { display: flex; } }
+
+.os-habit-head, .os-habit-row {
+  display: grid; grid-template-columns: minmax(var(--habit-lead), 1fr) repeat(var(--habit-n), var(--habit-cell));
+  align-items: center; column-gap: var(--space-2);
+}
+.os-habit-head { padding: 0 var(--pad-card); }
+.os-habit-month { font-size: 15px; font-weight: 600; color: var(--ink); }
+.os-habit-dayhead { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.os-habit-dayhead b { font-size: 14px; font-weight: 600; }
+.os-habit-dayhead i { font-style: normal; }
+.os-habit-dayhead.is-today { color: var(--ink); }
+
+.os-habit { gap: var(--space-3); }
+.os-habit-streak { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.os-habit-streak svg { color: var(--c); }
+.os-habit:not(.is-streak) .os-habit-streak { color: var(--muted); }
+
+.os-habit-day {
+  width: var(--habit-cell); height: var(--habit-cell); border: 0; border-radius: 999px; padding: 0; background: transparent;
+  display: grid; place-items: center; color: var(--c); cursor: pointer; transition: background 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.os-habit-day:hover { background: var(--track); }
+.os-habit-day:active { transform: scale(0.92); }
+.os-habit-day.is-on { background: var(--c); color: #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--c) 35%, transparent); }
+.os-habit-day.is-on:hover { background: color-mix(in srgb, var(--c) 88%, #000); }
+.os-habit-day.is-today:not(.is-on) .os-habit-ring { width: 22px; height: 22px; border: 2px solid var(--c); opacity: 1; }
+.os-habit-ring { width: 14px; height: 14px; border-radius: 999px; border: 1.5px solid var(--muted); opacity: 0.6; }
+
+.os-habit-title {
+  display: flex; align-items: center; gap: var(--space-3); border: 0; background: transparent; padding: 0;
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer; width: fit-content; max-width: 100%;
+}
+.os-habit-icon { display: grid; place-items: center; color: var(--c); flex: none; }
+.os-habit-name { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.os-habit-title strong { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; overflow-wrap: anywhere; }
+.os-habit-name > span { font-size: 14px; color: var(--muted); }
+.os-habit-title:hover { opacity: 0.75; }
+.os-habit-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.os-habit-remind { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
+
+/* Push-Erinnerung im Dialog (Karte 144) */
+.os-habit-reminder { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.os-habit-times { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-tight); }
+.os-habit-time { display: inline-flex; align-items: center; gap: var(--space-1); }
+.os-habit-time input { width: 112px; }
+.os-habit-wdays .os-chip { min-width: 44px; justify-content: center; }
+
+/* Icon-Auswahl im Dialog */
+.os-habit-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; }
+.os-habit-icon-pick {
+  width: 38px; height: 38px; border: 0; border-radius: 10px; padding: 0; background: transparent; color: var(--muted);
+  display: grid; place-items: center; cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+}
+.os-habit-icon-pick:hover { background: var(--track); color: var(--ink); }
+.os-habit-icon-pick[aria-checked="true"] { background: var(--c); color: #fff; }
+
+.os-habit-error { margin: 0 var(--space-2); font-size: 13px; color: #e5484d; }
+.os-habit-more { padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.os-habit-delete.is-armed { color: #e5484d; }
+
+@media (max-width: 860px) {
+  .os-habits { --habit-cell: 34px; --habit-lead: 44px; }
+  .os-habit-head, .os-habit-row { column-gap: 4px; }
+  .os-habit-head { padding: 0 var(--pad-card); }
+}
+@media (max-width: 380px) {
+  .os-habits { --habit-cell: 30px; --habit-lead: 40px; }
+  .os-habit-head, .os-habit-row { column-gap: 2px; }
+}
